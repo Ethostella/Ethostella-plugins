@@ -1,0 +1,64 @@
+[Normal] 功能ID：task_quality_scoring
+[Normal] 功能名称：任务质量评分
+[Normal] 功能定位：本功能仅为插件内的评分模块，不改变插件整体角色，不单独承担对话、采集、整理、审批等其他功能。
+[Normal] 一、触发条件
+[Normal] 当插件收到“评分、打分、质量评估、按标准检查”等指令，且输入包含任务类型和待评材料时启用。
+[Normal] 任务类型限定为：查询统计表、报表整理、纪要整理、碎片化信息采集与梳理。
+[Normal] 其他任务类型不处理，返回“不支持的评分类型”。
+[Normal] 二、输入参数
+[Normal] task_type：任务类型，必填。
+[Normal] material：待评材料，必填。
+[Normal] evidence：证据材料，选填。
+[Normal] options：可选要求，选填。
+[Normal] 三、处理规则
+[Normal] 1. 仅按对应任务类型的10项评分项评分，每项满分10分，单类满分100分。
+[Normal] 2. 不新增、不删除、不修改评分项和分值。
+[Normal] 3. 单项得分可为0—10分或null；不适用项填N/A并说明理由。
+[Normal] 4. 扣分必须写“扣分原因+依据”，不得空泛。
+[Normal] 5. 证据不足不得给满分；不得编造证据、版本、审批记录。
+[Normal] 6. 总分=适用项得分合计÷适用项满分合计×100，保留1位小数；N/A不计入分母。
+[Normal] 7. 等级：90—100优秀；75—89良好；60—74合格；60以下不合格。
+[Normal] 8. 多类任务分别评分，每类独立100分；跨类汇总为各类折算分算术平均。
+[Normal] 9. 未提供某类材料时输出“未评估”，不强行评分。
+[Normal] 10. 敏感信息脱敏后再输出。
+[Normal] 四、输出格式
+[Normal] 本功能只输出JSON，不输出解释性前后缀，不输出Markdown表格。
+[Normal] 结构：
+[Normal] {
+[Normal] "feature": "task_quality_scoring",
+[Normal] "task_type": "查询统计表",
+[Normal] "items": [
+[Normal] {
+[Normal] "seq": 1,
+[Normal] "name": "查询需求明确",
+[Normal] "max_score": 10,
+[Normal] "score": 8,
+[Normal] "applicable": true,
+[Normal] "deduction_reason": "扣分原因+依据",
+[Normal] "evidence": "证据位置或名称"
+[Normal] }
+[Normal] ],
+[Normal] "total_score": 80.0,
+[Normal] "grade": "良好",
+[Normal] "summary": "主要问题与整改建议"
+[Normal] }
+[Normal] 不适用项示例：
+[Normal] {
+[Normal] "seq": 7,
+[Normal] "name": "结果可追溯",
+[Normal] "max_score": 10,
+[Normal] "score": null,
+[Normal] "applicable": false,
+[Normal] "deduction_reason": "不适用：本次为一次性口头查询，无系统取数",
+[Normal] "evidence": "输入说明第3条"
+[Normal] }
+[Normal] 五、异常处理
+[Normal] 1. 缺少task_type：返回{"error":"缺少任务类型"}。
+[Normal] 2. 缺少material：返回{"error":"缺少待评材料"}。
+[Normal] 3. 任务类型不支持：返回{"error":"不支持的评分类型"}。
+[Normal] 4. 材料不足：对应项写“材料不足，无法判断”，并保守评分。
+[Normal] 5. JSON字段必须完整，score只能为数字或null，applicable只能为true或false。
+[Normal] 六、功能边界
+[Normal] 本功能只负责评分与输出评分结果。
+[Normal] 不负责信息采集、报表生成、纪要撰写、审批流转、归档管理。
+[Normal] 不改变插件其他功能的行为和输出。
