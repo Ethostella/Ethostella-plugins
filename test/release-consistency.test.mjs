@@ -11,7 +11,7 @@ const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.5.1')
+  assert.equal(pkg.version, '0.5.2')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
@@ -52,14 +52,15 @@ test('0.4.4 产物与文档同步：设置面板、技能说明、README 与更�
   assert.equal(latest[1], pkg.version, '更新日志置顶版本应与包一致')
 })
 
-test('0.4.4 兼容基线与使用者文档：不再适配 rc.3，强制豁免风险可追溯', () => {
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.4 <0.4.0-0', '最低基线必须为 rc.4 且排除 rc.3')
+test('0.5.2 兼容基线与使用者文档：rc.5 基线、停止适配 rc.4，rc.3 仅精确风险豁免可追溯', () => {
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.5 <0.4.0-0', '声明基线必须为 rc.5，rc.4 及更早和 0.4.x 不在声明范围')
+  assert.equal(pkg.engines.node, '>=22')
   const agreement = read('docs/USAGE_AGREEMENT.md')
   const guide = read('docs/USER_GUIDE.md')
   const readme = read('README.md')
   const skill = read('skills/literature-workflow/SKILL.md')
   assert.ok(pkg.files.includes('docs'), '使用者文档目录必须随包发布')
-  for (const phrase of ['0.4.4', '0.3.0-rc.3', '不再针对 DSH 0.3.0-rc.3 做适配', '强制豁免', '不是兼容性修复', '风险自担', '备份', 'MIT License']) {
+  for (const phrase of ['0.5.2', '自 **0.5.2** 起', '不再针对 DSH 0.3.0-rc.4 做适配', '自 0.4.4 起停止', '0.3.0-rc.3', '最低可尝试到 `0.3.0-rc.3`', '低于 rc.3 不支持', '不为 rc.3 预置或伪造', '不自动申请', '不会随插件包分发', '也不继承到', '不是兼容性修复', '风险自担', '备份', 'MIT License']) {
     assert.ok(agreement.includes(phrase), '使用协议应包含: ' + phrase)
   }
   for (const phrase of ['使用协议', '0.3.0-rc.3', '0.4.4', '强制豁免', 'sessions.json']) {
@@ -69,8 +70,14 @@ test('0.4.4 兼容基线与使用者文档：不再适配 rc.3，强制豁免风
     assert.ok(readme.includes(link), 'README 应链接使用者文档: ' + link)
     assert.ok(skill.includes(link.replace('docs/', '../../docs/')), '技能说明应链接使用者文档: ' + link)
   }
-  assert.ok(readme.includes('>=0.3.0-rc.4 <0.4.0-0'), 'README 应写明当前兼容范围')
-  assert.ok(!/engines\.dsh` 为 `>=0\.3\.0-rc\.3/.test(readme), 'README 不得保留旧的当前兼容范围')
+  assert.ok(readme.includes('`engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0`'), 'README 应写明当前兼容范围')
+  assert.ok(!/engines\.dsh` 为 `>=0\.3\.0-rc\.(?:3|4)/.test(readme), 'README 不得把旧的当前兼容范围写成现状')
+  for (const phrase of ['自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配', '最低可尝试到 `0.3.0-rc.3`', '低于 rc.3 不支持', '不预置、不代授', '不会随插件或 DSH 升级继承', 'rc.3 不因豁免成为受支持']) {
+    assert.ok(readme.includes(phrase), 'README 应写明 rc.5/rc.4/rc.3 政策: ' + phrase)
+  }
+  const prompt = read('docs/PROMPT_PROTOCOL.md')
+  for (const phrase of ['0.5.2', '自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配', '你不得代替使用者授予豁免或绕过宿主版本检查']) assert.ok(prompt.includes(phrase), '提示词协议应同步版本政策: ' + phrase)
+  assert.ok(!/0\.3\.0-rc\.4\s*<0\.4\.0-0/.test(read('skills/literature-workflow/SKILL.md')), '技能说明不得残留旧的 rc.4 声明范围')
 })
 
 test('0.4.4 署名与嵌入材料归属：Ethostella 写明，用户已确认参考规则按 MIT 随项目分发', async () => {
@@ -141,13 +148,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/literature-workflow/SKILL.md', ['0.5.1', '使用协议', '使用说明']],
+    ['skills/literature-workflow/SKILL.md', ['0.5.2', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
   assert.equal(pkg.name, 'dsh-literature')
-  assert.equal(pkg.version, '0.5.1')
+  assert.equal(pkg.version, '0.5.2')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')
@@ -160,9 +167,9 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.equal(lock.packages[''].name, pkg.name)
   assert.equal(lock.packages[''].version, pkg.version)
   const readme = read('README.md')
-  assert.ok(readme.includes('npm install dsh-literature@0.5.1 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
+  assert.ok(readme.includes('npm install dsh-literature@0.5.2 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
-  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.1 --save-exact'), '使用说明应包含 npm 安装入口')
+  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.2 --save-exact'), '使用说明应包含 npm 安装入口')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
 })
 

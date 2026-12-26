@@ -1,24 +1,24 @@
 # 文书工作（dsh-literature）
 
- > 面向 DeepSeek Harness 的双板块写作工作台：**古文写作**（志书、年鉴、史志文章等）与 **现代文写作**（7 大类 42 种文体，含议论文、说明文及文学写作的小说、散文、诗歌、剧本），配 30 位名家文风库、自定义文风、严格依据原表的表格整理、本地 AI 痕迹评估与自然化改写，以及 0.4.0 新增的角度创新、数据质量评分、逻辑模块审阅、修订对照、调研资料预检与使用场景/面向对象规则；0.4.1 补上说明文首尾文采与议论文例证密度专项规则、代码化五维评分与多引擎评分统计导出；0.4.2 加入分文体五维权重、引文逐字回对与规则预检、三类会话持久化与历史、评分统计 Excel 色阶/冻结/柱状图，以及 Word 公文式/学术论文式版式；0.4.3 修复 AI 率改写修订表的输出契约、为评分工具增加可辨识的运行时指纹，并统一版本来源与文档口径；0.4.4 新增[使用协议与风险告知](docs/USAGE_AGREEMENT.md)、[使用说明](docs/USER_GUIDE.md)，将兼容基线提高到 DSH 0.3.0-rc.4，声明不再适配 rc.3 及强制版本豁免仅为风险自担；0.5.0 按独立技术审查报告完成会话目录边界、CSV 防公式注入、ZIP/OOXML 有界校验、并发安全输出与 CI 治理加固；0.5.1 为 Word/Excel 表格解析增加行列与物化总量上限，修复不可信表格触发内存耗尽的资源耗尽问题。
+ > 面向 DeepSeek Harness 的双板块写作工作台：**古文写作**（志书、年鉴、史志文章等）与 **现代文写作**（7 大类 42 种文体，含议论文、说明文及文学写作的小说、散文、诗歌、剧本），配 30 位名家文风库、自定义文风、严格依据原表的表格整理、本地 AI 痕迹评估与自然化改写，以及 0.4.0 新增的角度创新、数据质量评分、逻辑模块审阅、修订对照、调研资料预检与使用场景/面向对象规则；0.4.1 补上说明文首尾文采与议论文例证密度专项规则、代码化五维评分与多引擎评分统计导出；0.4.2 加入分文体五维权重、引文逐字回对与规则预检、三类会话持久化与历史、评分统计 Excel 色阶/冻结/柱状图，以及 Word 公文式/学术论文式版式；0.4.3 修复 AI 率改写修订表的输出契约、为评分工具增加可辨识的运行时指纹，并统一版本来源与文档口径；0.4.4 新增[使用协议与风险告知](docs/USAGE_AGREEMENT.md)、[使用说明](docs/USER_GUIDE.md)，将兼容基线提高到 DSH 0.3.0-rc.4，声明不再适配 rc.3 及强制版本豁免仅为风险自担；0.5.0 按独立技术审查报告完成会话目录边界、CSV 防公式注入、ZIP/OOXML 有界校验、并发安全输出与 CI 治理加固；0.5.1 为 Word/Excel 表格解析增加行列与物化总量上限，修复不可信表格触发内存耗尽的资源耗尽问题；0.5.2 适配 DSH 0.3.0-rc.5，将声明基线提高到 rc.5，自本版起不再为 rc.4 适配，rc.3 仅可由使用者本人经宿主官方机制申请精确风险豁免，最低可尝试至 rc.3。
 
-当前版本：**0.5.1**。由旧史志工作插件整体重构更名而来，包名 `dsh-literature`，界面显示名“文书工作”。权威设置读取顺序：显式用户要求 → 本轮冻结的设置快照 → 设置面板默认值。
+当前版本：**0.5.2**。由旧史志工作插件整体重构更名而来，包名 `dsh-literature`，界面显示名“文书工作”。权威设置读取顺序：显式用户要求 → 本轮冻结的设置快照 → 设置面板默认值。
 
 **公开源码仓库**：[Ethostella-plugins](https://github.com/Ethostella/Ethostella-plugins) 的 `dsh-literature/` 子目录。仓库根 README 是插件索引，仓库根 `.github/workflows/test.yml` 是实际生效的 CI；[问题反馈](https://github.com/Ethostella/Ethostella-plugins/issues) 请使用仓库 Issues，勿附带密钥或真实私人文档。
 
-**npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**，当前修复版本 **0.5.1**（MIT，已正式发布），发布到官方 `https://registry.npmjs.org/`。安装当前版本用 `npm install dsh-literature@0.5.1 --save-exact`；实际发布、归档哈希与[0.5.1 发布回执和完整性核验](reports/2026-12-26-npm-publish-receipt-0.5.1.md)一致。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
+**npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**，当前已发布版本 **0.5.2**（MIT，官方 `latest=0.5.2`），发布到官方 `https://registry.npmjs.org/`。安装当前版本用 `npm install dsh-literature@0.5.2 --save-exact`；[0.5.2 发布回执和完整性核验](reports/2026-12-26-npm-publish-receipt-0.5.2.md)记录已发布归档、哈希、下载解包与验证边界，[0.5.1 历史回执](reports/2026-12-26-npm-publish-receipt-0.5.1.md)仅记录上一版。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
 
-**新使用者请先读**：[使用协议与风险告知](docs/USAGE_AGREEMENT.md)（用途边界、责任、数据隐私、停止适配 rc.3 与强制版本豁免风险）与[使用说明](docs/USER_GUIDE.md)（安装确认、设置、常见任务、命令工具与故障排查）。执行模型还须遵守[文书工作提示词协议](docs/PROMPT_PROTOCOL.md)。
+**新使用者请先读**：[使用协议与风险告知](docs/USAGE_AGREEMENT.md)（用途边界、责任、数据隐私、停止适配 rc.4 与 rc.3 强制版本豁免风险）与[使用说明](docs/USER_GUIDE.md)（安装确认、设置、常见任务、命令工具与故障排查）。执行模型还须遵守[文书工作提示词协议](docs/PROMPT_PROTOCOL.md)。
 
 > 2026-12-22 自建基准：评分规则、六维得分、全部检查项、缺陷复现与覆盖边界见 [0.4.0 工作流与回归基准报告](reports/0.4.0-workflow-benchmark-2026-12-22.md)。这是自建工程评测，不是官方认证，也不以流程通过代替真实文章质量。
 
 ## 一、版本兼容与安装
 
-- `engines.dsh` 为 `>=0.3.0-rc.4 <0.4.0-0`，最低基线 **0.3.0-rc.4**，上限排除 0.4.0-0 及以上。**自 0.4.4 起不再为 DSH 0.3.0-rc.3 做适配、回归测试、迁移或兼容修复，也不承诺其能加载或正常使用**；rc.3 与 0.4.x 等声明范围外版本由宿主按不兼容处理。声明支持不等于所有功能或 Office 组合均已实机验收，边界见§十一与[使用协议](docs/USAGE_AGREEMENT.md)。
-- **强制版本豁免不是修复**：通过 DSH 版本豁免在 rc.3 等受排除版本上强制安装，仅表示知情后接受风险。可能发生插件/bundle 加载失败、工具 schema 被拒绝、导出或会话持久化失败、数据损坏或丢失、宿主不稳定等；风险由使用者自担（法律强制规定除外），且该版本仍不受本插件支持。不要在生产环境或不可丢失的资料上尝试；确需尝试前先备份 profile、插件配置、会话存储与全部重要输出。详见[使用协议第五节](docs/USAGE_AGREEMENT.md)。
+- `engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0`，最低声明基线 **0.3.0-rc.5**，上限排除 0.4.0-0 及以上。**自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配、回归测试、兼容修复或迁移，也不承诺其可加载或正常使用**；对 rc.3 的适配与支持此前期已停止。rc.3、rc.4 与 0.4.x 等声明范围外版本默认由宿主按不兼容拒绝。声明支持不等于所有功能、主题或 Office 组合均已实机验收，边界见§十一与[使用协议](docs/USAGE_AGREEMENT.md)。
+- **强制版本豁免不是修复**：rc.3 仅风险自担，最低可尝试到 `0.3.0-rc.3`，低于 rc.3 不支持并请升级 DSH。插件不预置、不代授、不自动申请或绕过豁免；如你本人仍要在 rc.3 上尝试，须通过已安装相应插件版本的 profile 的宿主官方界面或 CLI，在明确风险告知后授予精确的 `dsh-literature@版本` → `0.3.0-rc.3` 豁免，它不会随插件或 DSH 升级继承。可能发生插件/bundle 加载失败、工具 schema 被拒绝、导出或会话持久化失败、数据损坏或丢失、宿主不稳定等；风险由使用者自担（法律强制规定除外），且 rc.3 不因豁免成为受支持、已适配或需修复的环境。不要在生产环境或不可丢失的资料上尝试；确需尝试前先备份 profile、插件配置、会话存储与全部重要输出。详见[使用协议第五节](docs/USAGE_AGREEMENT.md#dsh-version-policy)。
 - 插件包格式：`dsh.bundle.patch`、`dsh.client`（web，立即加载）、左侧导航 `sidebar.panellist`、`configForms` 命名空间 `literature`。
-- **npm 发布包**：首个对外版本为 `dsh-literature@0.5.0`，当前版本为 `dsh-literature@0.5.1`。`package.json` 已移除 `private`，以 `publishConfig` 明确官方 `https://registry.npmjs.org/` 与公开访问；可用 `npm install dsh-literature@0.5.1 --save-exact` 获取当前发布归档，用 `npm view dsh-literature@0.5.1 dist.integrity dist.tarball` 核对；0.5.0 的历史回执仍保留。npm 只分发文件，不在安装时自动写入 DSH profile 或启用插件；发布归档不含 `node_modules`，开发与 CI 仍从仓库用 `npm ci` 安装锁定的测试依赖。
-- 当前环境以 profile 的 `local-plugins/dsh-literature-0.3.0` 为安装目录（目录名保留 0.3.0 仅为兼容旧 `link:` 路径；`package.json` 版本已是 **0.5.1**），在 profile `package.json` 以 `link:` 接入，bundle 名为 `dsh-literature`。更新源码后需在插件管理启用刷新或完整刷新界面，旧窗口可能仍显示上一版客户端；若改动的是 host 侧工具代码（如 `index.js` 的入参处理），运行中的宿主进程也可能缓存旧模块，需重载/重启 DSH 后再验证新行为。此前观测到的设置/评分新版代码未生效属于宿主缓存旧模块，已通过关闭再开启插件重载后实测新工具生效；未重载时磁盘修改不等于在线生效。
+- **npm 发布包**：首个对外版本为 `dsh-literature@0.5.0`，当前版本为 `dsh-literature@0.5.2`。`package.json` 已移除 `private`，以 `publishConfig` 明确官方 `https://registry.npmjs.org/` 与公开访问；可用 `npm install dsh-literature@0.5.2 --save-exact` 获取当前发布归档，用 `npm view dsh-literature@0.5.2 dist.integrity dist.tarball` 核对；0.5.0、0.5.1 的历史回执仍保留。npm 只分发文件，不在安装时自动写入 DSH profile 或启用插件；发布归档不含 `node_modules`，开发与 CI 仍从仓库用 `npm ci` 安装锁定的测试依赖。
+- 当前环境以 profile 的 `local-plugins/dsh-literature-0.3.0` 为安装目录（目录名保留 0.3.0 仅为兼容旧 `link:` 路径；`package.json` 版本已是 **0.5.2**），在 profile `package.json` 以 `link:` 接入，bundle 名为 `dsh-literature`。更新源码后需在插件管理启用刷新或完整刷新界面，旧窗口可能仍显示上一版客户端；若改动的是 host 侧工具代码（如 `index.js` 的入参处理），运行中的宿主进程也可能缓存旧模块，需重载/重启 DSH 后再验证新行为。此前观测到的设置/评分新版代码未生效属于宿主缓存旧模块，已通过关闭再开启插件重载后实测新工具生效；未重载时磁盘修改不等于在线生效。
 - 旧 0.2.0 扁平配置（顶层 `template` / `outline` / `principles`）自动迁移进 `ancient`，原有体例、篇目、文风与自定义原则保留；读取为只读合并。0.3.0 的 `schemaVersion: 3` 配置继续兼容，新增字段读取时补默认值。
 - 安装/重载时不要删除或覆盖其他插件的 `node_modules`，尤其不要删除被宿主进程使用的数据库文件。本插件运行时只用 Node 内置模块和宿主提供的 `@deepseek-ai/schemastery`，不新增第三方运行依赖；`@deepseek-ai/schemastery` 另以 `3.20.1` 锁为开发依赖，仅用于本地测试/CI；仓库内提交的 `package-lock.json` 固定传递依赖及完整性哈希（npm 发布归档默认不打包该锁文件，开发/CI 从仓库读取）。
 
@@ -190,6 +190,11 @@
 - **输出不再静默覆盖**：隐式输出独占避让，显式已有文件默认拒绝；用户确认后传 `allowOverwrite: true` 才先做不重名备份并原子替换。并发覆盖排队，备份独立保留。显式输出目录/路径仍须在工作区内且不能经链接逃逸。
 - **依赖与 CI 治理**：测试依赖锁定到 `3.20.1` 并提交锁文件；CI 使用最小只读权限、固定完整提交 SHA 的两个官方 Actions、Node 22、`npm ci --ignore-scripts --no-audit --no-fund`、全量测试、客户端重建 diff 检查与打包内容检查。0.5.0 初次加固时本地验证了锁定依赖、构建与自动断言，**当时未在 GitHub Actions 真实运行工作流，也未执行依赖漏洞审计**；2026-12-25 发布准备时补做官方 npm registry 审计（0 个已知漏洞），截至2026-12-25尚未推送，不能把本地 YAML/静态校验当作 Actions 已通过。**2026-12-26 后续实跑**：提交 `85ae077` 已推送到公开仓库 `main`，[GitHub Actions run 51882683287](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51882683287) 的 `test` 作业在 `ubuntu-latest` 实际运行并成功，M-04 关闭；云端日志未下载，具体边界、原始 API 回执位置与仍未验证的真实宿主/Office 等项目见[发布记录](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。
 - **验证边界（0.5.0 加固时）**：105/105 自动测试通过；连续两次重建 `client.js`（0.5.0，磁盘 210711 bytes）SHA-256 一致为 `5f4750e65bcadfb78dcc03314567567aecc6123d21d2010739764859625ba940`。本轮未重做 Office/WPS/Excel 实开，0.4.4 的历史实开记录与限制仍只适用于当时版本与合成夹具；[实开验证报告](reports/2026-12-24-office-wps-live-validation.md)已标明许可初稿状态与后续确认的关系，权威归属见[嵌入材料归属说明](docs/MATERIALS_ATTRIBUTION.md)。未重启运行中的宿主，重载/刷新后生效。 2026-12-25 发布准备复跑自动测试并补充实际发布归档验证，完整清单、方法、证据索引与未完成项见[发布前测试清单与执行记录](reports/2026-12-25-release-test-checklist-and-upload-prep.md)；仍不把历史 0.4.4 Office/WPS 实开当作 0.5.0 复验。
+
+### 0.5.2：适配 DSH 0.3.0-rc.5 与兼容基线调整（2026-12-26）
+
+- **兼容基线**：插件版本升至 `0.5.2`，`engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0`；自本版起不再为 DSH `0.3.0-rc.4` 适配、测试或作兼容承诺，rc.3 的适配与支持此前已自 0.4.4 停止。rc.3 仅可由使用者本人在风险的知情确认后，通过 DSH 官方机制申请精确版本豁免，最低可尝试到 `0.3.0-rc.3`；低于 rc.3 不支持并应更新 DSH。插件不预置、不代授、不自动绕过；豁免不是修复、适配或支持，也不继承。规则与操作边界见[使用协议第五节](docs/USAGE_AGREEMENT.md#dsh-version-policy)、[使用说明](docs/USER_GUIDE.md)与[更新日志](CHANGELOG.md)。
+- **适配与验证**：对照安装版 rc.5（宿主运行时 Node v24.22.3、schemastery 3.20.1 安装/锁定）的公开契约与本地源码，未发现需要改写运行逻辑的破坏，本次更新版本/兼容元数据、注释、文档与断言并重建客户端。最终源码在 Node v24.22.1 与 Node v22.24.0 下均 **119/119 通过**，三次客户端构建 SHA-256 一致，官方 npm registry 依赖审计 0 个已知漏洞。修改时运行中的桌面宿主仍缓存旧 0.5.1 模块，真实 rc.5 会话中的 0.5.2 重载后指纹与界面验收须由使用者重载/重启后确认；未对 rc.3/rc.4 做本版实测或兼容承诺。证据、环境、命令与未验证边界见[0.5.2 适配与验证记录](reports/2026-12-26-rc5-adaptation-and-verification-0.5.2.md)。
 
 ### 0.5.1：第二轮安全修复——表格解析资源上限（2026-12-26）
 

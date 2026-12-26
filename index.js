@@ -1,7 +1,7 @@
 /**
  * 文书工作（dsh-literature）：古文/现代文写作工作台，内置五维质量评分代码计算与评分统计。
  * 注册 literature-workflow 技能、/literature* 命令族、literature_run / literature_table / literature_ai_rate 工具。
- * engines 自 0.4.4 起声明基线 DSH 0.3.0-rc.4（不再适配或支持 0.3.0-rc.3）；强制版本豁免仅为风险接受，可能损坏数据，详见 docs/USAGE_AGREEMENT.md。旧版扁平配置由 mergeSettings 自动迁移到 ancient。
+ * engines 自 0.5.2 起声明基线 DSH 0.3.0-rc.5（不再为 0.3.0-rc.4 适配）；rc.3 等范围外版本仅供使用者按官方机制自行申请精确版本强制风险豁免，最低可尝试到 rc.3，不等于适配或支持，可能损坏数据，详见 docs/USAGE_AGREEMENT.md。旧版扁平配置由 mergeSettings 自动迁移到 ancient。
  */
 import { randomUUID, createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
