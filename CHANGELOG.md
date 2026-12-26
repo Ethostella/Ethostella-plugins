@@ -12,6 +12,13 @@
 - **兼容性不变**：配置命名空间、配置键、侧栏/主区域等插槽 ID（`fangqiu`）、工具名、命令名、技能名与导出格式均未改动，不需要迁移配置或会话；补丁版本升至 `0.6.1`，`engines.dsh` 基线与兼容政策沿用 0.6.0。旧版 0.6.0 日志与报告作为历史记录保留。
 - **发布前自动验证**：Node `v24.22.3` 下 `npm test` **124/124 通过、0 失败**（新增 1 项设置界面标题、右上角徽标与侧栏注册的回归断言，并扩充新/旧界面名意图识别断言）；修改涉及的 12 个模块 `node --check` 通过；`client.js` 连续两次重建哈希一致，磁盘 210694 bytes、SHA-256 `56cff069d04a41970a1ed24afdea4a53fcb25599da7e1210f10e909c877882a5`（构建读取 `DATA.packageVersion=0.6.1`）；官方 npm registry 依赖审计 0 已知漏洞；`npm pack --dry-run --json --ignore-scripts` 候选 86 文件、归档 515106 bytes。**本版为界面命名补丁，未在已打开的 DSH 进程实机重载验收；发布后回执另记。**
 
+### npm 0.6.1 正式发布与两平台同步回执（2026-12-26，不改变已分发内容）
+
+- **已正式发布**：`dsh-fangqiu-forge@0.6.1`（MIT，Ethostella）已上传官方 npm；最终回读 `dist-tags.latest=0.6.1`，`time["0.6.1"]=2026-12-26T09:19:55.051Z`（UTC+8 为当日 17:19:55），`time.modified=2026-12-26T09:19:55.186Z`。发布前 dry-run 为 86 文件、候选 515106 bytes；最终实际发布归档 **515326 bytes、86 文件**，解包后 **1506516 bytes**，与官方 tarball 下载逐字节一致。独立复算 SHA-1 `ba9f0533ba8c3466a3086be72705b568af7d94b7`、SHA-256 `cb522e5772ae0b6d2ec095dff3b82a677ebea6c28e1b4f68bb0fa2f8e1039610`、SHA-512 Base64 `sha512-FLOmyjM0j/r23bWCGxdPT5iFY6clNeagxIcOg4ietkWjhGVVdAiUrrUwQKJyYU9mGW4E2QKSVQeXHSMnLyhXEQ==` 均与注册表 `dist` 一致。解包 `client.js` 为 210694 bytes、SHA-256 `56cff069d04a41970a1ed24afdea4a53fcb25599da7e1210f10e909c877882a5`，与发布前重建产物一致。完整元数据、归档与过程见 [0.6.1 npm 发布与同步回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)。
+- **隔离安装与测试**：Node `v24.22.3` / npm `11.19.1` 下按名安装 `dsh-fangqiu-forge@0.6.1` 成功（added 4 packages），`npm ls` 回读解析官方 tarball，peer `@deepseek-ai/schemastery@3.20.1`；隔离模块加载成功。官方安装包原样测试 **122/124 通过、2 失败、0 skipped**，两项均因 npm 包不含 `package-lock.json`（缺发布文件断言与读取 ENOENT）；只在隔离验证副本补入源码锁文件（SHA-256 `4fd25338600123985f4c44dc110f2d817e0cea99b171b673f0d768d4e62785c8`）后 **124/124 通过、0 失败**。不改写原样结果，官方归档保持未改动。
+- **GitHub 同步与云端回读**：本地等价发布提交 `3f83b6f6236d473736534ca65342eccd64fe00d8` 因到 `github.com:443` 连接重置/超时未能普通推送；改用本机既有凭据经 GitHub 官方 Git Data API 上传 23 个改动并非强制更新独立仓库 `Ethostella/dsh-fangqiu-forge` 的 `main`。GitHub 回读正式提交 `60859187a73882de39a3ba295350d20ffc770b00`（`release: rename settings UI to Fangqiu Workbench 0.6.1`，父提交 `ddfd587d13e10d6038bbbc3aac47206c73a0c5a5`）；服务端时间规范为 UTC，故提交 SHA 与本地不同，但 tree `917825d0f89878362ff5f2bbca1eade37799e404`、改动与消息一致。其 `push` 触发的 `test` 工作流 [run 51927714292](https://github.com/Ethostella/dsh-fangqiu-forge/actions/runs/51927714292) 已回读为 `completed/success`（未下载云端原始日志）。
+- **不可变快照与验证边界**：本回执、本补记与 README 当前发布状态只进入 GitHub 后续文档提交，不进入已发布 npm 0.6.1 tarball，不改写已分发运行时/客户端或重新发布 0.6.1；旧包与历史报告保持不动。发布、隔离安装与自动测试通过，不等于当前已打开的 DSH 进程已重载到 0.6.1，也不等于已在真实已登录宿主窗口完成逐项视觉验收、Office/WPS 实开、第三方盲评或跨平台人工验收。
+
 ## 0.6.0 — 2026-12-26
 
 ### 更名为方遒工坊（dsh-fangqiu-forge），独立成库
