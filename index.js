@@ -25,6 +25,7 @@ import { checkWordCount } from './task-runtime.js'
 import { buildRevisionWorkbook } from './revision-io.js'
 import { USE_SCENES, AUDIENCE_TYPES } from './context-rules.js'
 import { formatScoringRules } from './scoring.js'
+import { formatExportReadabilityRules } from './typography.js'
 import { readFileSync } from 'node:fs'
 import { PACKAGE_VERSION } from './version.js'
 
@@ -214,6 +215,7 @@ export async function buildProtocol(mode, task, settings, extra = {}) {
   if (mode === 'ai' || mode === 'task' || mode === 'innovation' || mode === 'report') lines.push('## 降AI率参考条例（用户提供，改写时逐条尽量遵守，不牺牲事实）', referenceText('ai-reduction-requirements.txt'), '')
   if (mode === 'research') lines.push('## 调研处理条件与限制', researchGuide(), '')
   lines.push('## 导出兼容性与质量说明', 'Word/Excel 仅交付标准 .docx/.xlsx；导出结果带 OOXML 包结构静态预检结果，不等同于已实机打开 Office/WPS。任何质量说明、回滚评分、AI率声明都不混入正文，文件末尾用“质量与风险说明（非正文）”。', '')
+  lines.push('## 导出排版与可读性规则（代码内置，优先落实；与导出实现及规则目录同源）', '以下规则适用于所有写作与交付模式的展示、版式和导出；与普通提示冲突时以本块和工具实际输出为准。', formatExportReadabilityRules(), '')
   return lines.join('\n')
 }
 

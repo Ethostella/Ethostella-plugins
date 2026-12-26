@@ -146,7 +146,7 @@ function buildStyles() {
     styleDef("Normal", "Normal", { isDefault: true, pPr: '<w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/>', rPr: fonts + '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-CN"/>' }),
     styleDef("Title", "Title", { basedOn: "Normal", next: "LiteratureBody", pPr: '<w:spacing w:before="0" w:after="360" w:line="360" w:lineRule="auto"/><w:jc w:val="center"/>', rPr: '<w:rFonts w:ascii="' + LATIN_FONT + '" w:hAnsi="' + LATIN_FONT + '" w:eastAsia="' + HEADING_FONT + '"/><w:b/><w:bCs/><w:sz w:val="44"/><w:szCs w:val="44"/>' }),
     ...[1, 2, 3, 4, 5, 6].map(heading),
-    styleDef("LiteratureBody", "Literature Body", { basedOn: "Normal", custom: true, pPr: '<w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:ind w:firstLineChars="200" w:firstLine="480"/><w:jc w:val="both"/>' }),
+    styleDef("LiteratureBody", "Literature Body", { basedOn: "Normal", custom: true, pPr: '<w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:ind w:firstLineChars="200" w:firstLine="480"/><w:jc w:val="left"/>' }),
     styleDef("Quote", "Quote", { basedOn: "Normal", custom: true, pPr: '<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="B0B0B0"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F7F7F7"/><w:spacing w:before="80" w:after="160" w:line="340" w:lineRule="auto"/><w:ind w:left="480" w:right="240"/>', rPr: '<w:color w:val="444444"/><w:sz w:val="23"/><w:szCs w:val="23"/>' }),
     styleDef("ListParagraph", "List Paragraph", { basedOn: "Normal", custom: true, pPr: '<w:spacing w:before="0" w:after="60" w:line="340" w:lineRule="auto"/>' }),
     styleDef("CodeBlock", "Code Block", { basedOn: "Normal", custom: true, pPr: '<w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/><w:spacing w:before="80" w:after="160" w:line="260" w:lineRule="auto"/><w:ind w:left="120" w:right="120"/>', rPr: '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="宋体"/><w:sz w:val="20"/><w:szCs w:val="20"/>' }),
@@ -188,7 +188,8 @@ function presetStyles(preset) {
   const titleSpacing = preset === 'official'
     ? '<w:spacing w:before="0" w:after="360" w:line="560" w:lineRule="exact"/>'
     : '<w:spacing w:before="0" w:after="360" w:line="' + p.line + '" w:lineRule="' + p.lineRule + '"/><w:ind w:firstLineChars="0" w:firstLine="0"/>'
-  const bodyExtra = preset === 'official' ? '' : '<w:jc w:val="both"/>'
+  // 正文统一左对齐：避免 Word 在部分兼容模式/字体回退组合下把两端对齐撑成异常字间距。
+  const bodyExtra = '<w:jc w:val="left"/>'
   const quoteSize = preset === 'official' ? 28 : 23
   const tableSize = preset === 'official' ? 28 : 21
   const styles = [
@@ -269,7 +270,7 @@ export function buildDocxFromMarkdown(markdown, options = {}) {
     if (presetName !== 'academic' || (!abstractText && !keywordsText)) return ''
     const labelRpr = '<w:rPr><w:b/><w:bCs/></w:rPr>'
     let xml = ''
-    if (abstractText) xml += para('Normal', '<w:r>' + labelRpr + '<w:t xml:space="preserve">摘要：</w:t></w:r>' + inlineXml(abstractText.replace(/\n+/g, ' '), {}, ctx), '<w:ind w:firstLine="0" w:firstLineChars="0"/><w:jc w:val="both"/>')
+    if (abstractText) xml += para('Normal', '<w:r>' + labelRpr + '<w:t xml:space="preserve">摘要：</w:t></w:r>' + inlineXml(abstractText.replace(/\n+/g, ' '), {}, ctx), '<w:ind w:firstLine="0" w:firstLineChars="0"/><w:jc w:val="left"/>')
     if (keywordsText) xml += para('Normal', '<w:r>' + labelRpr + '<w:t xml:space="preserve">关键词：</w:t></w:r>' + runXml(keywordsText, {}, ctx), '<w:ind w:firstLine="0" w:firstLineChars="0"/>')
     return xml
   }

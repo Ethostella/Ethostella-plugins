@@ -3,6 +3,7 @@
  * 浏览器端 client.js 由 scripts/build-client.mjs 注入同一套默认值与名录，保持同步。
  */
 import { WRITER_MAP, WRITERS } from './writers.js'
+import { formatExportReadabilityRules } from './typography.js'
 import { MODERN_GENRE_MAP, MODERN_GENRES, LITERATURE_DEFAULTS, LITERATURE_OPTIONS, LITERATURE_SETTING_LABELS, LITERARY_GUIDANCE, isLiteratureGenre } from './genres.js'
 
 export const TEMPLATE_TYPES = [
@@ -267,6 +268,7 @@ export function formatSettings(settings) {
   const sceneLabel = { formal: '正式公文场合', meeting: '会议场合', office: '日常办公场合', public: '对外公共场合', event: '专项活动场合', emergency: '应急处突场合', training: '培训宣讲场合', archive: '归档审计场合', online: '线上协作场合' }[s.context.useScene] || '未指定（按任务判断）'
   const audienceLabel = { decision: '决策者/审批者', executor: '执行者/承办者', collaborator: '协作者/配合方', supervisor: '审核方/监督', notify: '知悉/告知对象', archive: '存档/后续查阅者', custom: '自定义对象' }[s.context.audience] || '未指定（按任务判断）'
   lines.push(`面向场景：${sceneLabel}；面向对象：${audienceLabel}${s.context.audience === 'custom' ? `（人群类别：${s.context.customAudienceType || '待补充'}；注重点：${s.context.customAudienceFocus || '待补充'}）` : ''}。`)
+  lines.push('导出排版与可读性规则（代码内置、与导出实现同步；仅规范展示副本与新导出版式）：', formatExportReadabilityRules())
   return lines.join('\n')
 }
 

@@ -41,6 +41,20 @@
 - 仓库级 CI 使用根工作流与子目录工作目录，修复仅把插件 `.github/workflows` 复制进子目录时 GitHub 不会识别的问题；本地发布一致性测试在 monorepo 暂存库优先验证生效的根工作流，独立包则验证包内工作流。
 - 2026-12-25 复跑测试、官方 npm 安全审计、确定性构建、实际打包归档解包回归与发布物扫描；解包回归曾暴露 Windows 临时目录清理偶发 ENOTEMPTY，为 `test/security-hardening.test.mjs` 的测试清理增加有界重试（不放宽断言、不改生产逻辑），全套件连续 10 次 105/105 通过。每项具体做法、结果与未能在本地完成的边界见 [发布前测试清单与执行记录](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。未推送、未重载真实宿主、未重做桌面 Office/WPS 实开、未实际运行 GitHub Actions。
 
+### 排版与导出可读性修复（2026-12-26，同一 0.5.0 版本）
+
+- **Word 正文对齐**：实开验收截图显示兼容模式 Word 将正文行内、末行字距拉宽。原实现主动在三种预设的正文样式和学术摘要写两端对齐 `w:jc="both"`；改为标准左对齐 `left`，取消弹性拉伸，不改标题居中或用户正文文字。仅修复新导出，不自动改写旧文档。
+- **Excel 分类合并与首列对齐**：`excel-io.js` 新增 `planVerticalMerges(rows, mergeColumns)`，写端支持 `mergeColumns` 与 `centerColumns`；从第2行起合并非空连续同值，后续列仅在非空上级分组完全相同处合并；单元格保留左上值并省略重复覆盖格。评分统计六表将首列设为 `centerColumns: [0]`，合并组标签与未合并的单行标签（如「五维等级与合格线」「数据质量」「成稿回滚」）均水平、垂直居中，不再混用左对齐；其余普通列保持原左对齐样式，未指定 `centerColumns` 的通用导出行为不变。导出保留自动筛选、冻结首行、数值红黄绿色阶与综合统计原生柱状图，OOXML 顺序为 `autoFilter` → `mergeCells` → `conditionalFormatting`。
+- **中文排版规范化**：新增 `typography.js`（已在 `package.json` 的 `exports`/`files` 登记）。显示副本把含汉字的成对 ASCII 双引号改为中文弯引号，去掉汉字与阿拉伯数字间半角/全角/不换行空格；用于评分提示/规则/记录导出、创新警告与数据质量规则说明。仅规范显示与导出副本，不改原文、引文回对依据或存储。
+- **首列对齐复核（同日追加）**：WPS 实屏指出第一列部分文字对齐不一致；查明已合并标签居中、单行标签左对齐。以 `centerColumns` 统一六表首列样式，新增单测及真实评分导出断言（含创新「成稿回滚」单行与数据质量空表场景），并重导修正版工作簿回读核对。
+- **自动验证**：新增 `test/typography-export.test.mjs` 6项；全套 **111 pass / 0 fail**。新版 `output/人工验收-2026-12-26/修正版/` 验收文件由修复后源码直接调用生成器重建并回读校验，原目录四份旧样例保留不覆盖（旧样例不代表修复后导出）；未在修复后重新用真实 Microsoft Office/WPS 实开，也未重载当前宿主。实际打开表现仍以重载后重新导出的文件为准。
+
+### 协议与规则设定同步（2026-12-26，同一 0.5.0 版本）
+
+- **规则单一数据源**：`typography.js` 新增导出的冻结常量 `EXPORT_READABILITY_RULES` 与 `formatExportReadabilityRules()`，集中定义六条规则：Word三预设正文及学术摘要的标准左对齐与标题居中；评分统计六表同组纵向合并且不跨上级分组误并；六表首列含未合并单行标签也统一居中，其他普通列保持默认左对齐；中文展示副本的弯引号转换与汉字、阿拉伯数字间去空格；只规范输出副本、不改原文/证据/存储/调用方对象；保留筛选冻结色阶与原生图表、静态回读不等同真实Office实开。`mergeColumns` / `centerColumns` 仍是通用Excel导出的显式选项。
+- **真实运行时协议与设置同步**：`index.js` 的 `buildProtocol` 给写作与交付模式追加独立的「导出排版与可读性规则」块，`settings.js` 的 `formatSettings` 在设置说明末尾追加同源六条（保留用户既有设置数字空格字面）；`scoring.js` 的 `getScoringCatalog().exportReadability.rules` 引用同一冻结常量，`formatScoringRules` 追加第六节并规范化整段规则文本；`scoring-tool.js` 的 `SCORING_RUNTIME.contract` 加 `+export-typography`，`features` 增 `export-typography` 与 `rule-sync`，供 `literature_scoring action=rules` 核对宿主是否加载新版。协议、README、使用说明与技能说明同步。版本号仍为 0.5.0，无新增依赖；本轮未改面板渲染与 `client.js`。
+- **回归与边界**：新增 `test/runtime-rules-sync.test.mjs` 3项（规则唯一数据源与标签；协议各模式、设置说明、评分规则文本及冻结常量；真实注册的评分工具 `rules` 响应与运行时指纹）；更新 `release-consistency.test.mjs` 的指纹预期与 `scoring.test.mjs` 的目录键集合。磁盘源码语法检查7个修改文件通过，全套测试 **114 pass / 0 fail**。这些是磁盘源码和隔离调用的验证；未重载当前宿主，实时会话在重载/重启前仍可能返回旧版规则与旧指纹，不追溯改写旧导出、未重新实开 Office/WPS/Excel。
+
 ## 0.4.4 — 2026-12-23
 
 ### 归属、隐私清理与真实 Office/WPS/Excel 实开（2026-12-24，同一 0.4.4 版本）

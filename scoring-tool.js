@@ -11,9 +11,9 @@ import { PACKAGE_VERSION } from './version.js'
 // 每个工具响应带回同一份契约与功能清单，回归测试和实时探针可据此拒绝旧模块。
 export const SCORING_RUNTIME = Object.freeze({
   packageVersion: PACKAGE_VERSION,
-  contract: `scoring@${PACKAGE_VERSION}:five-dimension+quote-audit+precheck+history`,
+  contract: `scoring@${PACKAGE_VERSION}:five-dimension+quote-audit+precheck+history+export-typography`,
   actions: Object.freeze(['rules', 'precheck', 'start', 'score', 'status', 'stats', 'history', 'export']),
-  features: Object.freeze(['genre-profiles', 'quote-audit', 'precheck', 'history', 'structured-export']),
+  features: Object.freeze(['genre-profiles', 'quote-audit', 'precheck', 'history', 'structured-export', 'export-typography', 'rule-sync']),
 })
 
 async function persist(state, result) {

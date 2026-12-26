@@ -195,9 +195,47 @@ function conditionalFormattingXml(sheet, data) {
   return xml
 }
 
+/**
+ * 计算纵向重复单元格的合并区：只合并从第 2 行起的非空、连续且同值的单元格。
+ * mergeColumns 按优先级排列；后续列只在前面各列也相同的分组内合并，避免跨会话/跨类别误合并。
+ * 返回 [{ col, startRow, endRow, ref, value }]，startRow/endRow 为 1 起始的 Excel 行号。
+ */
+export function planVerticalMerges(rows, mergeColumns = []) {
+  const data = Array.isArray(rows) ? rows : []
+  const columns = Array.isArray(mergeColumns) ? [...new Set(mergeColumns.filter(c => Number.isInteger(c) && c >= 0))].sort((a, b) => a - b) : []
+  const plans = []
+  for (const col of columns) {
+    const prior = columns.filter(c => c < col)
+    const valueAt = (r, c) => { const row = data[r]; const v = Array.isArray(row) ? row[c] : undefined; return v === null || v === undefined ? '' : String(v).trim() }
+    let r = 1
+    while (r < data.length) {
+      const value = valueAt(r, col)
+      if (value === '') { r++; continue }
+      let end = r
+      while (end + 1 < data.length) {
+        const sameValue = valueAt(end + 1, col) === value
+        // 上级分组为空时不沿用空串作为分组依据，防止把孤立行误并。
+        const sameGroup = prior.every(c => { const parent = valueAt(end, c); return parent !== '' && valueAt(end + 1, c) === parent })
+        if (!sameValue || !sameGroup) break
+        end++
+      }
+      if (end > r) plans.push({ col, startRow: r + 1, endRow: end + 1, ref: colName(col) + (r + 1) + ':' + colName(col) + (end + 1), value })
+      r = end + 1
+    }
+  }
+  return plans.sort((a, b) => a.startRow - b.startRow || a.col - b.col)
+}
+
 function sheetXml(rows, options = {}) {
   const data = Array.isArray(rows) && rows.length > 0 ? rows : [['']]
   const cols = data.reduce((n, r) => Math.max(n, Array.isArray(r) ? r.length : 0), 1)
+  // 合并范围在生成单元格前确定：被覆盖的单元格不写值，仅保留左上角。
+  // 合并区左上角与 centerColumns 指定的列统一使用居中样式（xf #3）；centerColumns 让单行标签与合并标签对齐一致。
+  const mergePlans = planVerticalMerges(data, options.mergeColumns)
+  const mergeTop = new Set(mergePlans.map(m => m.col + ':' + (m.startRow - 1)))
+  const centeredCols = new Set(Array.isArray(options.centerColumns) ? options.centerColumns.filter(c => Number.isInteger(c) && c >= 0) : [])
+  const mergeCovered = new Set()
+  for (const m of mergePlans) for (let r = m.startRow; r < m.endRow; r++) mergeCovered.add(m.col + ':' + r)
   const provided = Array.isArray(options.columnWidths) ? options.columnWidths : []
   const widths = Array.from({ length: cols }, (_, c) => { if (Number.isFinite(provided[c])) return Math.max(4, Math.min(255, provided[c])); let w = 6; for (let r = 0; r < Math.min(data.length, 200); r++) { const s = String(Array.isArray(data[r]) ? data[r][c] ?? '' : ''); let units = 0; for (const ch of s) units += ch.charCodeAt(0) > 255 ? 2 : 1; w = Math.max(w, units + 2) } return Math.min(60, w) })
   const freezeRows = Number.isInteger(options.freezeRows) ? Math.max(0, Math.min(data.length, options.freezeRows)) : 1
@@ -215,9 +253,10 @@ function sheetXml(rows, options = {}) {
     const ht = Number.isFinite(rh) && rh > 0 ? ' ht="' + Math.round(Math.min(409, Math.max(15, rh)) * 100) / 100 + '" customHeight="1"' : ''
     xml += '<row r="' + (ri + 1) + '"' + ht + '>'
     for (let c = 0; c < cols; c++) {
+      if (mergeCovered.has(c + ':' + ri)) continue
       const raw = Array.isArray(row) ? row[c] : undefined
       const ref = colName(c) + (ri + 1)
-      const style = ri === 0 ? 1 : 2
+      const style = ri === 0 ? 1 : (mergeTop.has(c + ':' + ri) || centeredCols.has(c) ? 3 : 2)
       const str = raw === null || raw === undefined ? '' : String(raw)
       if (str === '') { xml += '<c r="' + ref + '" s="' + style + '"/>'; continue }
       const isNumber = typeof raw === 'number' ? Number.isFinite(raw) : (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(str) && str.length <= 15)
@@ -231,6 +270,7 @@ function sheetXml(rows, options = {}) {
     const lastRow = Number.isInteger(options.autoFilterLastRow) ? Math.max(1, Math.min(data.length, options.autoFilterLastRow)) : data.length
     xml += '<autoFilter ref="A1:' + colName(cols - 1) + lastRow + '"/>'
   }
+  if (mergePlans.length > 0) xml += '<mergeCells count="' + mergePlans.length + '">' + mergePlans.map(m => '<mergeCell ref="' + m.ref + '"/>').join('') + '</mergeCells>'
   xml += conditionalFormattingXml(options, data)
   return xml + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' + (options.drawing ? '<drawing r:id="rId1"/>' : '') + '</worksheet>'
 }
@@ -281,7 +321,10 @@ function drawingXml(chart) {
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr ' + ns + '><xdr:twoCellAnchor>' + anchor('from', a.fromCol, a.fromRow) + anchor('to', a.toCol, a.toRow) + '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>'
 }
 
-/** 生成 .xlsx Buffer。输入 [{name, rows:[[...]], autoFilter?, freezeRows?, freezeCols?, conditionalFormatting?[]}] 或 {sheets, chart}。 */
+/**
+ * 生成 .xlsx Buffer。输入 [{name, rows:[[...]], autoFilter?, freezeRows?, freezeCols?, conditionalFormatting?[], mergeColumns?, centerColumns?}] 或 {sheets, chart}。
+ * mergeColumns：从第2行起纵向合并非空连续同值格；centerColumns：该列所有数据格（含未合并的单行）水平与垂直居中。
+ */
 export function buildXlsxBuffer(input) {
   let sheets = Array.isArray(input) ? input : (input && Array.isArray(input.sheets) ? input.sheets : [])
   if (sheets.length === 0) throw new Error('没有可写入 Excel 的工作表数据')
@@ -293,7 +336,7 @@ export function buildXlsxBuffer(input) {
     let base = name, k = 2
     while (used.has(name)) { const suffix = '_' + (k++); name = base.slice(0, 31 - suffix.length) + suffix }
     used.add(name)
-    return { name, rows: s.rows, columnWidths: s.columnWidths, rowHeights: s.rowHeights, autoFilter: s.autoFilter === true, autoFilterLastRow: s.autoFilterLastRow, freezeRows: s.freezeRows, freezeCols: s.freezeCols, conditionalFormatting: s.conditionalFormatting }
+    return { name, rows: s.rows, columnWidths: s.columnWidths, rowHeights: s.rowHeights, autoFilter: s.autoFilter === true, autoFilterLastRow: s.autoFilterLastRow, freezeRows: s.freezeRows, freezeCols: s.freezeCols, conditionalFormatting: s.conditionalFormatting, mergeColumns: s.mergeColumns, centerColumns: s.centerColumns }
   })
   const chartIndex = chart ? Math.max(0, Math.min(clean.length - 1, Number.isInteger(chart.sheetIndex) ? chart.sheetIndex : 0)) : -1
   const files = []
@@ -314,7 +357,7 @@ export function buildXlsxBuffer(input) {
   files.push({ name: '[Content_Types].xml', data: types }, { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + REL + 'officeDocument" Target="xl/workbook.xml"/></Relationships>' }, { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + wbSheets + '</sheets></workbook>' }, { name: 'xl/_rels/workbook.xml.rels', data: relRoot + rels + '</Relationships>' })
   const thin = c => '<' + c + ' style="thin"><color rgb="FF808080"/></' + c + '>'
   const dxfs = EXCEL_DXFS.map(d => '<dxf><font><color rgb="' + d.font + '"/></font><fill><patternFill patternType="solid"><bgColor rgb="' + d.fill + '"/></patternFill></fill></dxf>').join('')
-  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + thin('left') + thin('right') + thin('top') + thin('bottom') + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="' + EXCEL_DXFS.length + '">' + dxfs + '</dxfs><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>'
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + thin('left') + thin('right') + thin('top') + thin('bottom') + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="' + EXCEL_DXFS.length + '">' + dxfs + '</dxfs><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>'
   files.push({ name: 'xl/styles.xml', data: styles })
   if (chart) {
     const chartSheet = clean[chartIndex]

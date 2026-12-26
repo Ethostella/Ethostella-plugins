@@ -2,7 +2,8 @@
 import { randomUUID } from 'node:crypto'
 import { DEVIATION_DIMENSIONS, ROLLBACK_DIMENSIONS, ROLLBACK_PROFILES, ROLLBACK_REDLINES } from './innovation.js'
 import { DATA_TASK_TYPES, DATA_DOC_RULES } from './data-quality.js'
-import { buildXlsxBuffer } from './excel-io.js'
+import { buildXlsxBuffer, planVerticalMerges } from './excel-io.js'
+import { normalizeChineseTypography, normalizeTableTypography, EXPORT_READABILITY_RULES, formatExportReadabilityRules } from './typography.js'
 import { FIVE_GENRE_PROFILES, resolveScoringProfile, extractEvidenceQuotes, locateEvidenceQuote, precheckText, PRECHECK_DISCLAIMER } from './scoring-audit.js'
 
 const round = (n, d = 2) => { const p = 10 ** d; return Math.round((n + Number.EPSILON) * p) / p }
@@ -76,9 +77,9 @@ export function scoreFiveDimensions(input = {}) {
     const evidence = text(e.evidence ?? e.basis ?? e.evidenceLocation)
     const reason = text(e.deductionReason ?? e.reason ?? e.deduction_reason)
     const comment = text(e.comment ?? e.suggestion ?? '')
-    if (!Number.isFinite(score) || score < 0 || score > dim.max) { errors.push(dim.label + '：score 必须是 0–' + dim.max + ' 的数字'); continue }
+    if (!Number.isFinite(score) || score < 0 || score > dim.max) { errors.push(dim.label + '：score 必须是0–' + dim.max + '的数字'); continue }
     if (score < dim.max && reason === '') errors.push(dim.label + '：非满分必须写扣分原因与依据（deductionReason）')
-    if (score > 0 && (evidence === '' || /^(无|暂无|没有|未提供|不详|无法定位)$/.test(evidence))) errors.push(dim.label + '：得分>0 必须提供可核查的证据/位置（evidence），无证据不得给分')
+    if (score > 0 && (evidence === '' || /^(无|暂无|没有|未提供|不详|无法定位)$/.test(evidence))) errors.push(dim.label + '：得分>0必须提供可核查的证据/位置（evidence），无证据不得给分')
     if (comment.length > 0 || score === dim.max) { /* 满分须有证据，已在上面校验 */ }
     const rounded = round(score, 2)
     let quoteChecked = null
@@ -97,7 +98,7 @@ export function scoreFiveDimensions(input = {}) {
     ? '通过：总分达到合格线且未触发硬否决。可交付并如实附五维得分、等级、证据与扣分理由；不得把本评分称为官方认证。'
     : vetoed
       ? '不通过：触发硬否决（' + redlines.map(r => r.label).join('、') + '），无论总分高低均不得判定为通过；必须核实/改写或放弃当前成果后重评。'
-      : '不通过：总分 ' + total + ' 低于合格线 ' + passScore + '。按低分维度修改并补足证据后重新评分，不得冒充通过。'
+      : '不通过：总分' + total + '低于合格线' + passScore + '。按低分维度修改并补足证据后重新评分，不得冒充通过。'
   return { ok: true, feature: 'five_dimension_scoring', engine: 'deterministic-arithmetic-v1', profile: profile.key, profileLabel: profile.label, weightNote: profile.note, total, maxTotal: dims.reduce((n, d) => n + d.max, 0), grade, passScore, passed, vetoed, verdict: passed ? 'pass' : 'fail', dimensions, redlines, redlineCount: redlines.length, warnings, lowDimensions: low, instructions, evidenceAudit: sourceText ? { verifiedExact: true, method: '每个得分>0的维度与列出依据的红线须有 quote 或 evidence 成对引号；去除空白、Markdown 标记与引号差异后回对原文连续子串；仅证明引文逐字存在于所给文本，不证明事实真实或引用恰当。', textChars: sourceText.replace(/\s/g, '').length, checked: audit, allFound: audit.every(a => a.quotes.every(q => q.found)) } : { verifiedExact: false, reason: '本次未传原文 text，仅校验了证据/理由非空；未做原文逐字回对。' } }
 }
 
@@ -127,7 +128,7 @@ export class ScoreManager {
     const profile = resolveScoringProfile(genre)
     const s = { id, runId: s_text(runId), title: s_text(title), createdAt: this.now().toISOString(), passScore: ps, genre: s_text(genre), profile: profile.key, sourceText: typeof text === 'string' ? text : '', records: [], state: 'scoring' }
     this.sessions.set(id, s)
-    return { ok: true, ...this.view(s), nextAction: 'score', message: '五维质量评分会话已开启（合格线 ' + ps + '，文体档 ' + profile.label + '，满分 ' + Object.values(profile.max).join('/') + '）。按材料逐维评分并提交 literature_scoring action=score；提供原文 text 时工具会逐字回对引文锚点；总分、等级、红线否决与统计由工具确定性计算。' + (profile.warning ? ' ' + profile.warning : '') }
+    return { ok: true, ...this.view(s), nextAction: 'score', message: '五维质量评分会话已开启（合格线' + ps + '，文体档' + profile.label + '，满分' + Object.values(profile.max).join('/') + '）。按材料逐维评分并提交 literature_scoring action=score；提供原文 text 时工具会逐字回对引文锚点；总分、等级、红线否决与统计由工具确定性计算。' + (profile.warning ? ' ' + profile.warning : '') }
   }
   get(id) { const s = this.sessions.get(id); if (!s) throw new Error('五维质量评分会话不存在或已过期：请先调用 literature_scoring action=start 开启。'); return s }
   view(s) { return { sessionId: s.id, runId: s.runId, title: s.title, passScore: s.passScore, genre: s.genre || '', profile: s.profile || 'general', sourceProvided: typeof s.sourceText === 'string' && s.sourceText.trim() !== '', state: s.state, attemptsUsed: s.records.length, createdAt: s.createdAt } }
@@ -161,6 +162,7 @@ export function getScoringCatalog(settings) {
     innovationRollback: { key: 'innovationRollback', label: '角度创新·成稿18指标回滚', engine: 'weighted-arithmetic', tool: 'literature_innovation', scale: '各指标0–5整数，须逐项给证据', dimensions: ROLLBACK_DIMENSIONS, profiles: ROLLBACK_PROFILES, redlines: ROLLBACK_REDLINES, verdictRule: '绿灯=无红线且达档；红灯=触红线或总分<75或任一维<70；其余黄灯。红灯禁止输出，黄灯可输出但须附警告。', workflow: ['rollback', '红灯→修订重评', '黄/绿灯→finalize→document 门禁导出'] },
     dataQuality: { key: 'dataQuality', label: '信息与数据整理质量评分', engine: 'arithmetic', tool: 'literature_data_quality', scale: '四类各10项，每项0–10或说明性N/A，单类折算100', taskTypes: Object.fromEntries(Object.entries(DATA_TASK_TYPES).map(([k, v]) => [k, { label: v.label, items: v.items }])), grades: [{ min: 90, grade: '优秀' }, { min: 75, grade: '良好' }, { min: 60, grade: '合格' }, { min: 0, grade: '不合格' }], defaultPassScore: settings?.infoData?.passScore ?? 80, defaultMaxAttempts: settings?.infoData?.maxAttempts ?? 3, docRules: DATA_DOC_RULES, workflow: ['start', 'score（一次可评多类）', '未全过→仅重跑失败类别', '用尽→如实报告未达标'] },
     aiRate: { key: 'aiRate', label: 'AI痕迹本地启发式评估（非官方检测）', engine: 'heuristic-not-scoring-verdict', tool: 'literature_ai_rate', note: '属于文本特征估计，不计入上述质量评分总分，不参与通过/否决判定。' },
+    exportReadability: { key: 'exportReadability', label: '导出排版与可读性规则', engine: 'deterministic-export', tools: ['literature_document', 'literature_scoring'], rules: EXPORT_READABILITY_RULES, note: '规则与导出实现共用同一数据源，并注入运行时写作协议、设置说明与评分规则文本；只作用于展示副本与新导出版式。静态回读与自动测试不等同于真实Office/WPS实开。' },
   }
 }
 
@@ -180,7 +182,8 @@ export function formatScoringRules(settings) {
   for (const [k, def] of Object.entries(c.dataQuality.taskTypes)) lines.push('- ' + def.label + '（' + k + '）：' + def.items.map(i => i.seq + '.' + i.label).join(' '))
   lines.push('每项0–10或N/A（须理由，不计分母）；非满分须扣分原因+依据；无证据不得满分。单类分=得分合计/适用满分合计×100，保留1位小数；等级：90优秀/75良好/60合格/<60不合格；多类算术平均、每类均≥合格线才通过；默认80分、最多3次。')
   lines.push('', '五、统计与导出：literature_scoring action=stats 汇总五维历次记录（最高/最低/平均/通过率/各维均分/最弱维），并汇总全部轮次的创新候选偏离度（7维均分/平均总分/通过率）、回滚三色分布与各维均分、数据质量各类均分；action=export 导出评分统计 Excel（评分规则/综合统计/五维评分记录/五维分项明细/创新评分记录/数据质量记录）。AI率是本地启发式估计，不计入质量评分总分。')
-  return lines.join('\n')
+  lines.push('', '六、导出排版与可读性（代码内置，与实现同步）', formatExportReadabilityRules())
+  return normalizeChineseTypography(lines.join('\n'))
 }
 
 function flatten(obj, prefix, out) { for (const [k, v] of Object.entries(obj || {})) { const key = prefix + k; if (v === null || v === undefined) out.push([key, '']); else if (Array.isArray(v)) { if (v.every(x => typeof x !== 'object' || x === null)) out.push([key, v.join('；')]); else out.push([key, JSON.stringify(v)]); } else if (typeof v === 'object') flatten(v, key + '.', out); else out.push([key, v]) } return out }
@@ -214,11 +217,12 @@ export function collectScoringStatistics(state, { sessionId = '' } = {}, now = (
 /** 生成评分统计工作簿的四张明细表；规则与综合统计另由 buildScoringWorkbook 拼装。 */
 export function buildScoringWorkbook(state, { sessionId = '', settings } = {}, now = () => new Date()) {
   const overview = collectScoringStatistics(state, { sessionId }, now)
+  const show = (v) => normalizeChineseTypography(v)
   const scSessions = [...state.scoring.sessions.values()].filter(s => !sessionId || s.id === sessionId)
   const invSessions = [...state.innovation.sessions.values()].filter(s => !sessionId || s.id === sessionId)
   const dqSessions = [...state.data.sessions.values()].filter(s => !sessionId || s.id === sessionId)
   const ruleRows = [['评分框架', '项目/维度', '满分或权重', '说明']]
-  for (const d of FIVE_DIMENSIONS) ruleRows.push(['五维质量评分', d.label + '（' + d.key + '）', d.max, d.description + '；' + '证据>0必填，非满分必写扣分理由'])
+  for (const d of FIVE_DIMENSIONS) ruleRows.push(['五维质量评分', d.label + '（' + d.key + '）', d.max, d.description + '另：证据>0必填，非满分必写扣分理由。'])
   for (const [k, r] of Object.entries(FIVE_REDLINES)) ruleRows.push(['五维硬否决', k, '一票否决', r.label])
   ruleRows.push(['五维等级与合格线', '总分100', '默认合格线' + FIVE_PASS_SCORE, '≥90优秀；≥75良好；≥60合格；<60不合格；硬否决独立生效'])
   for (const d of ROLLBACK_DIMENSIONS) for (const i of d.indicators) ruleRows.push(['创新回滚·' + d.label, i.label + '（' + i.key + '）', i.weight + '%（0–5整数）', '维度权重' + Math.round(d.weight * 100) + '%'])
@@ -256,19 +260,22 @@ export function buildScoringWorkbook(state, { sessionId = '', settings } = {}, n
   }
   for (const s of dqSessions) for (const a of s.attempts) for (const e of a.evaluations) dqRows.push([s.id, a.attempt, e.dataType, e.totalScore, e.grade, e.passed ? '是' : '否', e.rawEarned, e.maxApplicable, e.naCount, (e.warnings || []).join('；')])
   const scoreScale = (col, rows) => rows.length > 1 ? [{ type: 'colorScale', range: col + '2:' + col + rows.length, min: 0, mid: 60, max: 100, colors: ['FFF8696B', 'FFFFEB84', 'FF63BE7B'] }] : []
-  const baseSheet = { autoFilter: true, freezeRows: 1 }
+  // 六表首列均居中（含未合并的单行标签），避免合并标签居中、单行标签左对齐的同列混排。
+  const baseSheet = { autoFilter: true, freezeRows: 1, centerColumns: [0] }
+  // 展示层中文排版规范化：只处理写入工作簿的字符串副本。连续相同的首列纵向合并；
+  // 分项明细的“轮次”、创新记录的“会话ID”、数据质量记录的“尝试轮次”仅在各自上级分组内合并，避免跨会话误并。
   const sheets = [
-    { ...baseSheet, name: '评分规则', rows: ruleRows },
-    { ...baseSheet, name: '综合统计', rows: summaryRows },
-    { ...baseSheet, name: '五维评分记录', rows: attemptRows, conditionalFormatting: scoreScale('E', attemptRows) },
-    { ...baseSheet, name: '五维分项明细', rows: dimRows, conditionalFormatting: scoreScale('G', dimRows) },
-    { ...baseSheet, name: '创新评分记录', rows: invRows },
-    { ...baseSheet, name: '数据质量记录', rows: dqRows, conditionalFormatting: scoreScale('D', dqRows) },
+    { ...baseSheet, name: '评分规则', rows: normalizeTableTypography(ruleRows), mergeColumns: [0] },
+    { ...baseSheet, name: '综合统计', rows: normalizeTableTypography(summaryRows), mergeColumns: [0] },
+    { ...baseSheet, name: '五维评分记录', rows: normalizeTableTypography(attemptRows), mergeColumns: [0], conditionalFormatting: scoreScale('E', attemptRows) },
+    { ...baseSheet, name: '五维分项明细', rows: normalizeTableTypography(dimRows), mergeColumns: [0, 1], conditionalFormatting: scoreScale('G', dimRows) },
+    { ...baseSheet, name: '创新评分记录', rows: normalizeTableTypography(invRows), mergeColumns: [0, 1] },
+    { ...baseSheet, name: '数据质量记录', rows: normalizeTableTypography(dqRows), mergeColumns: [0, 1], conditionalFormatting: scoreScale('D', dqRows) },
   ]
   const rateEndRow = rateStartRow + f.dimensionAverages.length - 1
   const chart = {
     sheetIndex: 1, anchor: { fromCol: 9, fromRow: 1, toCol: 19, toRow: 22 },
-    title: '五维质量评分·各维平均得分率（满分折算为100）', seriesName: '平均得分率%',
+    title: show('五维质量评分·各维平均得分率（满分折算为100）'), seriesName: '平均得分率%',
     legend: false, axisMin: 0, axisMax: 100,
     series: [{ categories: 'B' + rateStartRow + ':B' + rateEndRow, values: 'C' + rateStartRow + ':C' + rateEndRow, title: '平均得分率%' }],
     caches: {
@@ -279,6 +286,7 @@ export function buildScoringWorkbook(state, { sessionId = '', settings } = {}, n
     dataRange: { sheetName: '综合统计', categoryRange: 'B' + rateStartRow + ':B' + rateEndRow, valueRange: 'C' + rateStartRow + ':C' + rateEndRow },
   }
   const buffer = buildXlsxBuffer({ sheets, chart })
-  const excelFeatures = { autoFilter: true, freezeHeaderRow: true, conditionalFormatting: sheets.filter(s => s.conditionalFormatting?.length).map(s => ({ sheet: s.name, type: 'colorScale3', ranges: s.conditionalFormatting.map(r => r.range), thresholds: [0, 60, 100] })), chart: { type: 'column', title: chart.title, anchorSheet: sheets[1].name, anchorCell: 'J2', source: chart.dataRange, cachedPoints: f.dimensionAverages.map(d => ({ label: d.label, scorePercent: d.scorePercent })) }, totalRow: false, pivotTable: false, actualExcelOpened: false, note: '图表为原生 DrawingML barChart（柱状图），内嵌分类与数值缓存供预览，数据源指向「综合统计」的单元格引用；未在 Microsoft Excel/WPS 中实机渲染验证。' }
+  const verticalMerges = sheets.map(s => ({ sheet: s.name, ranges: planVerticalMerges(s.rows, s.mergeColumns).map(m => m.ref) })).filter(x => x.ranges.length > 0)
+  const excelFeatures = { autoFilter: true, freezeHeaderRow: true, verticalMerges, centerColumns: sheets.map(s => ({ sheet: s.name, columns: ['A'] })), conditionalFormatting: sheets.filter(s => s.conditionalFormatting?.length).map(s => ({ sheet: s.name, type: 'colorScale3', ranges: s.conditionalFormatting.map(r => r.range), thresholds: [0, 60, 100] })), chart: { type: 'column', title: chart.title, anchorSheet: sheets[1].name, anchorCell: 'J2', source: chart.dataRange, cachedPoints: f.dimensionAverages.map(d => ({ label: d.label, scorePercent: d.scorePercent })) }, totalRow: false, pivotTable: false, actualExcelOpened: false, note: '图表为原生 DrawingML barChart（柱状图），内嵌分类与数值缓存供预览，数据源指向「综合统计」的单元格引用；未在 Microsoft Excel/WPS 中实机渲染验证。' }
   return { ok: true, buffer, sheets: sheets.map(s => s.name), rowCounts: Object.fromEntries(sheets.map(s => [s.name, s.rows.length - 1])), statistics: overview, excelFeatures }
 }

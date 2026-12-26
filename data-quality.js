@@ -21,7 +21,7 @@ export const DATA_DOC_RULES = Object.freeze([
   { id: 'trigger', title: '触发条件与边界', text: '收到“评分、打分、质量评估、按标准检查”且输入包含任务类型与待评材料时启用；任务类型仅限查询统计表、报表整理、纪要整理、碎片化信息采集与梳理，其他类型不支持。评分模块只评分，不替代采集、撰写、审批、归档；不改变插件其他功能。' },
   { id: 'scoring', title: '评分规则', text: '仅按对应类型10项评分项，每项满分10分，单类满分100；不增删改评分项或分值。单项可0—10分或null；不适用项填N/A并说明理由。扣分必须写“扣分原因+依据”，不得空泛；证据不足不得给满分，不得编造证据、版本、审批记录；材料不足对应项写“材料不足，无法判断”并保守评分。' },
   { id: 'calculation', title: '计算和等级', text: '总分=适用项得分合计÷适用项满分合计×100，保留1位小数；N/A不计入分母。等级90—100优秀、75—89良好、60—74合格、60以下不合格（按保留1位小数后的总分）。多类分别独立评分，跨类汇总为各类折算分算术平均；未提供某类材料写“未评估”，不强行评分。注意：等级“良好”不等同于插件自设合格线，合格线默认80分。' },
-  { id: 'output', title: '输出格式', text: '评分结果使用JSON结构 {feature:"task_quality_scoring",task_type,items:[{seq,name,max_score,score,applicable,deduction_reason,evidence}],total_score,grade,summary}；不输出解释性前后缀或Markdown表格（本插件工具结果中的summary用于向用户说明）。缺少任务类型→“缺少任务类型”；缺材料→“缺少待评材料”；不支持→“不支持的评分类型”。' },
+  { id: 'output', title: '输出格式', text: '评分结果使用结构化事项：feature固定为“task_quality_scoring”，包含task_type、items（每项含seq、name、max_score、score、applicable、deduction_reason、evidence）、total_score、grade、summary；不输出解释性前后缀或Markdown表格（本插件工具结果中的summary用于向用户说明）。缺少任务类型→“缺少任务类型”；缺材料→“缺少待评材料”；不支持→“不支持的评分类型”。' },
   { id: 'security', title: '隐私与安全', text: '敏感信息必须脱敏后再输出，不泄露内部未公开数据，不虚构证据、版本或审批记录。' },
 ])
 export function gradeOf(total) { return total >= 90 ? '优秀' : total >= 75 ? '良好' : total >= 60 ? '合格' : '不合格' }

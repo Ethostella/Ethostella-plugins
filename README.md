@@ -46,7 +46,7 @@
 | 逻辑模块 | `literature_generation` | `start` / `plan` / `submit` / `review` / `integrate` / `status`，按模块审阅。 |
 | 修订对照 | `literature_revision` | 传入修改前/后全文，生成六表对照 `.xlsx`，不改原稿。 |
 | 调研资料 | `literature_research` | `capabilities` / `inspect_files` / `export_rules`；说明与预检，不假装已 OCR 或转写。 |
-| 评分统计 | `literature_scoring` | `rules` / `precheck` / `start` / `score` / `status` / `stats` / `history` / `export`；分文体五维总分/等级/红线否决代码化，可选原文逐字回对与规则预检，汇总创新偏离度、回滚与数据质量，导出带筛选/冻结/色阶/原生柱状图的六表评分统计 `.xlsx`，并列出持久化历史会话；每次响应附 `runtime` 运行时指纹（当前包版本、契约标识、动作与功能清单），重载后可用它确认宿主实际加载的版本。 |
+| 评分统计 | `literature_scoring` | `rules` / `precheck` / `start` / `score` / `status` / `stats` / `history` / `export`；分文体五维总分/等级/红线否决代码化，可选原文逐字回对与规则预检，汇总创新偏离度、回滚与数据质量，导出带筛选/冻结/色阶/原生柱状图、相同分类单元格纵向合并且首列标签（含单行）统一居中的六表评分统计 `.xlsx`，并列出持久化历史会话；每次响应附 `runtime` 运行时指纹（当前包版本、契约标识、动作与功能清单），重载后可用它确认宿主实际加载的版本。 |
 
 命令：`/literature-innovation`、`/literature-data`、`/literature-research`、`/literature`、`/literature-report`、`/literature-score`、`/literature-check`、`/literature-memory`、`/literature-table`、`/literature-ai`、`/literature-help`。技能名 `literature-workflow`。
 
@@ -101,6 +101,7 @@
   - `official`：公文页边距（上 37mm、右 26mm、下 35mm、左 28mm），正文仿宋三号、固定行距 28 磅、首行缩进 2 字符；大标题小标宋二号，一级/二级/三级标题分别用黑体、楷体、仿宋加粗；默认带页码，可加页眉/页脚文本；显式 `toc:true` 增加目录。
   - `academic`：论文式分级标题与宋体正文；提供 `abstract` 时在目录前排“摘要：…”，提供 `keywords` 时排“关键词：…”（数组用分号分隔）；默认“第 N 页”页脚，`pageNumber:false` 可关闭页码而不影响目录；同样支持 `toc`、页眉页脚文本。
   - `general`：保持原默认；显式 `toc:true`、`headerText`、`footerText`、`pageNumber:true` 可按需启用。`abstract`/`keywords` 仅在学术式生效，其他预设传入会忽略并告警；非法预设名直接报错，不静默回退。
+  - **对齐修正（2026-12-26）**：三种预设的正文样式和学术摘要改为标准左对齐（`left`），不再写两端对齐（`both`）。旧默认在 Word 兼容模式下曾把正文行内、末行字距拉宽；左对齐取消弹性拉伸，右边缘随自然换行。此修正只影响新导出，不自动改写已生成的旧文档。
   - **重要边界**：目录（`TOC` 域）与页码（`PAGE` 域）由 Word 打开后更新域计算，目录处先显示更新提示，插件不分页、不预计算真实目录页码；公文小标宋等字体依赖本机安装，告警会提示核对；插件仍不分页、不预计算真实目录页码。[2026-12-24 实开验证记录](reports/2026-12-24-office-wps-live-validation.md) 已用合成夹具在真实 Microsoft Word 与 WPS Writer 打开学术式/公文式并更新目录与 PAGE 域：可见标题层级、摘要关键词、引用列表、表格、页眉页脚与分页。Word 实开显示“兼容性模式”，缺失字体的回退与 WPS COM 读数差异等见记录；实开成功不等于所有文档与平台逐项通过。
 - Office/WPS 口径：导出标准 `.docx`/`.xlsx`，设计上可由两边打开编辑；工具返回的 `compatibility` 仍是静态 OOXML 检查，不等于你的文件已通过实机验收。2026-12-24 已通过本机 Office COM 实际打开桌面 Word、WPS Writer 与 Excel，实开范围限于合成 DOCX（学术式、公文式）与评分统计 XLSX，结果和限制见[记录](reports/2026-12-24-office-wps-live-validation.md)。不保留旧文档复杂版式/图片/批注/公式，不转换 PDF/旧 `.doc`。
 
@@ -147,6 +148,7 @@
   - 每类按创建时间默认最多保留 100 个会话，载入与保存超限时淘汰最旧并告警；载入会容错缺字段、重复/畸形记录与版本差异，损坏或结构不符文件按空会话启动并保留原文件，首次成功保存前只备份一次 `.corrupt-<时间戳>.bak`。目录不可写等保存失败不抛崩工具，但回执 `saved:false` 并记录告警，之后写入成功可恢复。
   - `literature_scoring action=history`（可带 `kind=scoring|innovation|data`）列出会话摘要：ID、标题/文体、时间、次数/状态等，不回显正文与原文；状态中 `persistence.source` 区分 `restored`（已从磁盘载入）与 `empty`（空启动/未启用持久化）。重启后可用原 `sessionId` 续评、看历史、导出统计；评分会话若保存了受评原文，后续引文回对沿用该版本。若含原文/正文，文件为本地明文，请按资料敏感度管理访问。
 - **评分统计 Excel 增强**：仍为六表，保留全部数据并新增表头冻结、筛选、数值红黄绿色阶条件格式及综合统计平均得分率原生柱状图（写入缓存值并指向正确的维度行；没有五维记录时图表缓存为空）。测试通过 OOXML/XML 解析校验结构、锚点、数据源与回读值；[2026-12-24 实开验证记录](reports/2026-12-24-office-wps-live-validation.md) 已补真实 Microsoft Excel 打开评分统计工作簿（六表、冻结筛选、条件格式与原生图表）的目视与回读，仍存在记录表部分窄列表头在 80% 缩放下显示不全的可读性问题；未验证 WPS 表格。
+- **评分导出可读性（2026-12-26）**：评分统计 `.xlsx` 从第 2 行起自动纵向合并连续相同的非空分组值：评分规则/综合统计/五维评分记录/创新评分记录/数据质量记录按第一列，五维分项明细按分类、维度两级；次级列只在其非空上级分组完全相同处合并，避免跨会话误并。合并值留在左上格，被覆盖格不重复写值，保留表头筛选、冻结、色阶与图表。六表首列所有标签（含未合并的单行标签）统一水平、垂直居中，其他普通列保持默认左对齐；底层 `buildXlsxBuffer` 的 `centerColumns` 为显式选项，不改变未指定时的通用导出。导出副本以及评分提示、创新警告、数据规则说明把成对英文直双引号改为中文弯引号，去掉汉字与阿拉伯数字之间的多余空格；仅规范展示/导出副本，不改受评原文、引文回对依据、持久化会话数据或调用方传入对象。上述六条规则由 `typography.js` 的 `EXPORT_READABILITY_RULES` 单一数据源定义，同一文本注入所有写作与交付模式的协议、设置说明、评分规则目录第六节与 `literature_scoring action=rules` 的返回；通用底层导出仅在显式传 `mergeColumns` / `centerColumns` 时启用相应处理。该同步仍属 0.5.0，可看 `runtime.contract` 是否以 `+export-typography` 结尾、`runtime.features` 是否含 `export-typography` 与 `rule-sync` 来识别；磁盘新代码须重载插件/重启 DSH 后才进入实时会话。
 - **Word 以预设排版（`literature_document`）**：新增 `preset` 等参数，详见上文“九、Word 文档”。通用式默认输出不变；公文式、学术式的页眉页脚、目录与页码均为可选或默认；返回 `features` 列明实际启用项，返回 `warnings` 提示需在 Word 更新目录域及依赖本机字体。非法预设报错。[2026-12-24 实开验证记录](reports/2026-12-24-office-wps-live-validation.md) 已补真实 Microsoft Word 与 WPS Writer 对学术式、公文式合成夹具的打开、更新域、分页、回读与目视；Word 仍显示“兼容性模式”、字体依赖与 WPS COM 读数差异等限制见记录。静态 XML 通过不等于排版渲染正确，本次实开也不代表所有文档验收。
 - **验证口径**：2026-12-22 磁盘源码 `node --test test/*.test.mjs` 实跑 89/89 通过（含新增 19 项）；会话测试使用临时文件并验证真实默认存储未被写入。未重启或重载正在运行的宿主，因此新版工具参数、持久化和版式需重载插件/重启 DSH 后在实时会话生效；本次未新增真实 Office 渲染或独立模型盲评验证。该验证口径记录的是 0.4.2 发布时点；其后已通过重载插件在真实宿主实测新版 `literature_scoring` 的规则、预检、历史与分档评分，并跑通角度创新最小链与新版 Word 版式参数——见下一节。
 

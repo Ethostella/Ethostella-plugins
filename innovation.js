@@ -43,7 +43,7 @@ export function evaluateDeviationCandidate(candidate, options = {}) {
   if (dims.length === 0) errors.push('changedDimensions 必须至少列出1个改变的维度')
   const invalidDims = dims.filter(d => !ANGLE_DIMENSIONS.includes(d))
   if (invalidDims.length > 0) errors.push('changedDimensions 含未知维度：' + invalidDims.join('、'))
-  if (dims.length > 3) rejectReasons.push('创新预算超限：改变了 ' + dims.length + ' 个维度（最多3个）')
+  if (dims.length > 3) rejectReasons.push('创新预算超限：改变了' + dims.length + '个维度（最多3个）')
   const sc = c.scores && typeof c.scores === 'object' ? c.scores : {}
   const scores = {}
   for (const dim of DEVIATION_DIMENSIONS) {
@@ -57,9 +57,9 @@ export function evaluateDeviationCandidate(candidate, options = {}) {
   const percent = validScores ? round2(total / (DEVIATION_DIMENSIONS.length * 5) * 100) : null
   if (validScores) {
     for (const key of hard) if (scores[key] === 0) rejectReasons.push('硬边界“' + (DEVIATION_DIMENSIONS.find(d => d.key === key)?.label || key) + '”为0分：直接否决')
-    if (total < requiredAverage * DEVIATION_DIMENSIONS.length) rejectReasons.push('总评约 ' + percent + '%（平均 ' + average + '/5），低于' + (relaxed ? '放宽后' : '') + '门槛 ' + thresholdPercent + '%')
-    if (scores.evidence < 3) warnings.push('证据支撑仅 ' + scores.evidence + '/5（<3）：证据偏薄，仍可作为候选选项，但须向用户显著警告。')
-    if (scores.innovation < 3) warnings.push('创新有效性仅 ' + scores.innovation + '/5（<3）：判定为伪创新，仍可作为候选选项，但须向用户显著警告。')
+    if (total < requiredAverage * DEVIATION_DIMENSIONS.length) rejectReasons.push('总评约' + percent + '%（平均' + average + '/5），低于' + (relaxed ? '放宽后' : '') + '门槛' + thresholdPercent + '%')
+    if (scores.evidence < 3) warnings.push('证据支撑仅' + scores.evidence + '/5（<3）：证据偏薄，仍可作为候选选项，但须向用户显著警告。')
+    if (scores.innovation < 3) warnings.push('创新有效性仅' + scores.innovation + '/5（<3）：判定为伪创新，仍可作为候选选项，但须向用户显著警告。')
   }
   return {
     ok: errors.length === 0, candidateId: typeof c.id === 'string' && c.id ? c.id : '', thesis, angle, changedDimensions: dims,

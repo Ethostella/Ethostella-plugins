@@ -101,14 +101,14 @@ test('五维评分：满分=100优秀；缺扣分理由/证据拒绝；总分与
   assert.equal(weak.passed, false); assert.equal(weak.verdict, 'fail')
   assert.equal(weak.lowDimensions.length, 3); assert.equal(weak.warnings.length, 3)
   assert.ok(weak.lowDimensions.some(x => x.includes('逻辑性'))); assert.ok(!weak.lowDimensions.some(x => x.includes('语言')));
-  assert.match(weak.instructions, /低于合格线 60/)
+  assert.match(weak.instructions, /低于合格线60/)
 
   const mid = scoreFiveDimensions({ scores: midScores() })
   assert.equal(mid.ok, true, mid.errors?.join('；')); assert.equal(mid.total, 64); assert.equal(mid.grade, '合格'); assert.equal(mid.passed, true)
   // 自设 70 分合格线：64 分等级仍是“合格”，但不得判定通过。
   const stricter = scoreFiveDimensions({ scores: midScores(), passScore: 70 })
   assert.equal(stricter.total, 64); assert.equal(stricter.grade, '合格'); assert.equal(stricter.passScore, 70); assert.equal(stricter.passed, false)
-  assert.match(stricter.instructions, /低于合格线 70/)
+  assert.match(stricter.instructions, /低于合格线70/)
   // 自设 55 分合格线：59 分可过自设线，但等级仍是“不合格”，两者独立。
   const looser = scoreFiveDimensions({ scores: weakScores(), passScore: 55 })
   assert.equal(looser.passed, true); assert.equal(looser.grade, '不合格')
@@ -237,7 +237,7 @@ test('ScoreManager：会话隔离、失败不耗次数、时钟记录、低分�
 test('评分框架目录与规则文本：直接引用各引擎权重/维度，不维护第二份评分表', () => {
   const settings = mergeSettings({})
   const c = getScoringCatalog(settings)
-  assert.deepEqual(Object.keys(c), ['fiveDimension', 'innovationDeviation', 'innovationRollback', 'dataQuality', 'aiRate'])
+  assert.deepEqual(Object.keys(c), ['fiveDimension', 'innovationDeviation', 'innovationRollback', 'dataQuality', 'aiRate', 'exportReadability'])
   assert.equal(c.fiveDimension.dimensions, FIVE_DIMENSIONS); assert.equal(c.fiveDimension.defaultPassScore, 60)
   assert.deepEqual(c.fiveDimension.redlines, FIVE_REDLINES); assert.equal(c.fiveDimension.engine, 'arithmetic')
   assert.equal(c.innovationDeviation.dimensions.length, 7); assert.equal(c.innovationRollback.dimensions, ROLLBACK_DIMENSIONS)
@@ -372,7 +372,7 @@ test('literature_scoring 工具：rules/start/score/status/stats/export 端到�
     assert.equal(String(sum('数据质量·查询统计表', '平均分')), '100'); assert.equal(String(sum('数据质量·报表整理', '平均分')), '70'); assert.equal(String(sum('数据质量·报表整理', '通过数/评估数')), '0/1')
 
     const attRows = rowsOf('五维评分记录'); assert.equal(attRows.length, 3)
-    assert.equal(attRows[1][0], sid); assert.equal(String(attRows[1][1]), '1'); assert.equal(attRows[1][2], '初稿'); assert.equal(attRows[1][3], NOW); assert.equal(String(attRows[1][4]), '59'); assert.equal(attRows[1][5], '不合格'); assert.equal(String(attRows[1][6]), '60'); assert.equal(attRows[1][7], '不通过'); assert.equal(attRows[1][8], '否'); assert.ok(String(attRows[1][10]).includes('逻辑性')); assert.ok(String(attRows[1][11]).includes('低于合格线 60'))
+    assert.equal(attRows[1][0], sid); assert.equal(String(attRows[1][1]), '1'); assert.equal(attRows[1][2], '初稿'); assert.equal(attRows[1][3], NOW); assert.equal(String(attRows[1][4]), '59'); assert.equal(attRows[1][5], '不合格'); assert.equal(String(attRows[1][6]), '60'); assert.equal(attRows[1][7], '不通过'); assert.equal(attRows[1][8], '否'); assert.ok(String(attRows[1][10]).includes('逻辑性')); assert.ok(String(attRows[1][11]).includes('低于合格线60'))
     assert.equal(String(attRows[2][1]), '2'); assert.equal(attRows[2][2], '修订稿'); assert.equal(String(attRows[2][4]), '100'); assert.equal(attRows[2][5], '优秀'); assert.equal(attRows[2][7], '通过'); assert.equal(attRows[2][10], '')
 
     const dimRows = rowsOf('五维分项明细'); assert.equal(dimRows.length, 11)
@@ -386,7 +386,7 @@ test('literature_scoring 工具：rules/start/score/status/stats/export 端到�
     assert.deepEqual(candRows.map(r => String(r[5])), ['28', '25', '21']); assert.deepEqual(candRows.map(r => String(r[6])), ['35（80%）', '35（71.43%）', '35（60%）'])
     assert.deepEqual(candRows.map(r => r[7]), ['通过', '通过', '不通过'])
     assert.ok(candRows.every(r => String(r[2]) === '1')); assert.ok(candRows.every(r => r[1] === invSid)); assert.ok(String(candRows[0][8]).includes('主题相关性=4'));
-    assert.ok(String(candRows[1][8]).includes('证据支撑仅 2/5'), '候选警告需写入明细表'); assert.ok(String(candRows[2][8]).includes('低于'), '不合格原因需写入明细表')
+    assert.ok(String(candRows[1][8]).includes('证据支撑仅2/5'), '候选警告需写入明细表'); assert.ok(String(candRows[2][8]).includes('低于'), '不合格原因需写入明细表')
     const rbRows = invRows.filter(r => r[0] === '成稿回滚'); assert.equal(rbRows.length, 3)
     assert.deepEqual(rbRows.map(r => r[4]), ['green', 'yellow', 'red']); assert.deepEqual(rbRows.map(r => String(r[5])), ['100', '80', '100']); assert.deepEqual(rbRows.map(r => r[7]), ['green', 'yellow', 'red'])
     assert.ok(String(rbRows[0][8]).includes('主题=100')); assert.ok(String(rbRows[1][8]).includes('主题=80') && String(rbRows[1][8]).includes('场景=80')); assert.ok(String(rbRows[2][8]).includes('编造事实'))
