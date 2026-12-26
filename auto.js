@@ -15,7 +15,7 @@ const EXPLICIT = [
   ['table', /(?:执行|运行|使用)\s*(?:\/fangqiu-table|fangqiu-table|表格整理指令)/i],
   ['ai', /(?:执行|运行|使用)\s*(?:\/fangqiu-ai|fangqiu-ai|AI率指令|查AI率指令)/i],
   ['help', /(?:执行|运行|使用)\s*(?:\/fangqiu-help|fangqiu-help|文书帮助指令)/i],
-  ['settings', /(?:查看|读取)\s*(?:当前)?(?:文书设置|文学设置)/],
+  ['settings', /(?:查看|读取)\s*(?:当前)?(?:方遒工作台|文书设置|文学设置)/],
   ['task', /(?:执行|运行|使用)\s*(?:\/fangqiu|fangqiu)(?![-a-z])/i],
 ]
 

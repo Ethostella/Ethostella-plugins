@@ -200,8 +200,8 @@ window.__ModuleLoader__.load({
         setView(next.branch)
       }, [state && state.revision, state && state.status])
 
-      if (!state || state.status === "loading") return h("div", { className: "lit-panel" }, h("style", null, STYLE), h("div", { className: "lit-state" }, h("h2", null, "文书设置"), h("p", { className: "lit-sub" }, "配置加载中…")))
-      if (state.status === "unavailable") return h("div", { className: "lit-panel" }, h("style", null, STYLE), h("div", { className: "lit-state" }, h("h2", null, "文书设置"), h("p", { className: "lit-sub" }, "当前 profile 没有提供文书工作插件的配置命名空间。")))
+      if (!state || state.status === "loading") return h("div", { className: "lit-panel" }, h("style", null, STYLE), h("div", { className: "lit-state" }, h("h2", null, "方遒工作台"), h("p", { className: "lit-sub" }, "配置加载中…")))
+      if (state.status === "unavailable") return h("div", { className: "lit-panel" }, h("style", null, STYLE), h("div", { className: "lit-state" }, h("h2", null, "方遒工作台"), h("p", { className: "lit-sub" }, "当前 profile 没有提供方遒工作台插件的配置命名空间。")))
       const disabled = busy || !state.writable
       const baseline = normalizeSettings(state.value)
       const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
@@ -245,7 +245,7 @@ window.__ModuleLoader__.load({
           const ops = Object.entries(value).map(([key, val]) => ({ op: "set", path: [key], value: val }))
           ops.push({ op: "unset", path: ["template"] }, { op: "unset", path: ["outline"] }, { op: "unset", path: ["principles"] })
           const ok = await mutateConfig(form, ops, state.revision)
-          setStatus(ok ? "已保存。下次调用文书工作工具或 /fangqiu 命令时读取这些设置。" : "保存被 Host 拒绝；当前设置未改变。")
+          setStatus(ok ? "已保存。下次调用方遒工坊工具或 /fangqiu 命令时读取这些设置。" : "保存被 Host 拒绝；当前设置未改变。")
         } catch (error) { setStatus(`保存失败：${error instanceof Error ? error.message : String(error)}`) } finally { setBusy(false) }
       }
 
@@ -473,8 +473,8 @@ window.__ModuleLoader__.load({
       return h("div", { className: "lit-panel" },
         h("style", null, STYLE),
         h("div", { className: "lit-head" },
-          h("div", { className: "lit-title-wrap" }, h("h2", null, "文书设置"), h("p", { className: "lit-sub" }, "写作偏好与通用规则分开设置，修改后保存即可统一生效。")),
-          h("span", { className: "lit-badge" }, '文书工作 v' + DATA.packageVersion),
+          h("div", { className: "lit-title-wrap" }, h("h2", null, "方遒工作台"), h("p", { className: "lit-sub" }, "写作偏好与通用规则分开设置，修改后保存即可统一生效。")),
+          h("span", { className: "lit-badge" }, '方遒工作台 v' + DATA.packageVersion),
         ),
         h("div", { className: "lit-nav", role: "tablist", "aria-label": "设置分类" }, navItems.map(item => h("button", { key: item.key, id: `lit-nav-${item.key}`, type: "button", role: "tab", "aria-selected": view === item.key, "aria-controls": `lit-view-${item.key}`, className: `lit-tab${view === item.key ? " is-active" : ""}`, disabled, onClick: () => { if (item.key === "general") { setView("general") } else { switchTab(item.key) } } }, item.label))),
         h("div", { className: "lit-body" }, h("div", { className: "lit-view", role: "tabpanel", id: `lit-view-${view}`, "aria-labelledby": `lit-nav-${view}` }, content)),
@@ -552,7 +552,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.inject(['configForms'], served => {
           const form = served.configForms && typeof served.configForms.get === 'function' ? served.configForms.get('fangqiu') : undefined
-          served.slots.inject('sidebar.panellist', () => served.slots.register({ name: 'sidebar.panellist', id: 'fangqiu', order: 25, label: '文书设置' }, SidebarIcon))
+          served.slots.inject('sidebar.panellist', () => served.slots.register({ name: 'sidebar.panellist', id: 'fangqiu', order: 25, label: '方遒工作台' }, SidebarIcon))
           served.slots.inject('main', () => served.slots.register({ name: 'main', key: 'fangqiu' }, () => h(SidebarPanel, { form })))
           served.slots.inject('conversation.composer.dock', () => served.slots.register({ name: 'conversation.composer.dock', id: 'fangqiu-mode', order: 60, label: '文书模式' }, () => h(ComposerModeSwitch, { form })))
           served.slots.inject('conversation.hero.frame', () => served.slots.register({ name: 'conversation.hero.frame', id: 'fangqiu-hero-switch', order: 100 }, props => { if (!(props && props.hero)) return props && props.children; return addSwitchToComposerSeat(props.children, h(ComposerModeSwitch, { form })) }))

@@ -385,20 +385,48 @@ async function mountPanel(snapshot) {
     async mutate(ops, revision) { mutations.push({ ops, revision }); return true },
   }
   let mainComponent = null
+  const registrations = []
   const served = {
     configForms: { get(name) { assert.equal(name, 'fangqiu'); return form } },
     slots: {
       inject(name, register) { register() },
-      register(meta, component) { if (meta.name === 'main') mainComponent = component },
+      register(meta, component) { registrations.push(meta); if (meta.name === 'main') mainComponent = component },
     },
   }
   plugin.apply({ inject(deps, callback) { callback(served) } })
   assert.equal(typeof mainComponent, 'function')
   return {
-    plugin, mutations,
+    plugin, mutations, registrations,
     render() { cursor = 0; return expand(mainComponent()) },
   }
 }
+
+test('client 设置面板：标题、右上角徽标与导航标签统一为方遒工作台，仍使用动态版本与 fangqiu 插槽', async () => {
+  const snapshot = { status: 'ready', writable: true, revision: 7, value: { schemaVersion: 4, branch: 'modern', modern: { genre: 'shige', literature: { ...ALL_AUTO } } } }
+  const panel = await mountPanel(snapshot)
+  const { DATA } = panel.plugin._internals
+  const tree = panel.render()
+  const headings = walk(tree).filter(node => node.type === 'h2').map(textOf)
+  assert.ok(headings.includes('方遒工作台'), '设置面板主标题应为方遒工作台')
+  const badges = walk(tree).filter(node => node.props && node.props.className === 'lit-badge').map(textOf)
+  const versionBadges = badges.filter(text => /^方遒工作台 v\d+\.\d+\.\d+$/.test(text))
+  assert.deepEqual(versionBadges, ['方遒工作台 v' + DATA.packageVersion], '右上角应只显示一个当前版本的方遒工作台徽标')
+  assert.ok(badges.includes('7 大类 · 42 文体 · 12 项属性'), '原有动态数量徽章应保留')
+  assert.equal(DATA.packageVersion, '0.6.1')
+  assert.ok(!textOf(tree).includes('文书设置'), '正常设置面板不应残留旧标题')
+  assert.ok(!textOf(tree).includes('文书工作 v'), '正常设置面板不应残留旧徽标')
+  const sidebar = panel.registrations.find(meta => meta.name === 'sidebar.panellist')
+  assert.equal(sidebar.label, '方遒工作台')
+  assert.equal(sidebar.id, 'fangqiu')
+  assert.equal(panel.registrations.find(meta => meta.name === 'main').key, 'fangqiu')
+
+  // 加载中/不可用分支同样显示新名称，不回退旧文案。
+  for (const status of ['loading', 'unavailable']) {
+    const other = await mountPanel({ status, writable: false, revision: 0, value: {} })
+    const otherHeadings = walk(other.render()).filter(node => node.type === 'h2').map(textOf)
+    assert.deepEqual(otherHeadings, ['方遒工作台'], status)
+  }
+})
 
 function findLitBlock(tree) { return walk(tree).find(node => node.props && node.props['data-fangqiu-settings'] === 'true') }
 function findSelect(tree, ariaLabel) { return walk(tree).find(node => node.type === 'select' && node.props['aria-label'] === ariaLabel) }

@@ -11,7 +11,7 @@ const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.6.0')
+  assert.equal(pkg.version, '0.6.1')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
@@ -37,10 +37,12 @@ test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一�
 test('0.4.4 产物与文档同步：设置面板、技能说明、README 与更新日志', () => {
   const template = read('scripts/client-app.js')
   const client = read('client.js')
-  assert.ok(template.includes("'文书工作 v' + DATA.packageVersion"), '设置面板徽标应读取构建注入的版本，而不是写死')
-  assert.ok(client.includes("'文书工作 v' + DATA.packageVersion"), '生成后的客户端应保留动态徽标')
-  assert.doesNotMatch(template, /'文书工作 v0\./)
-  assert.doesNotMatch(client, /'文书工作 v0\./)
+  assert.ok(template.includes("'方遒工作台 v' + DATA.packageVersion"), '设置面板右上角徽标应读取构建注入的版本，而不是写死')
+  assert.ok(client.includes("'方遒工作台 v' + DATA.packageVersion"), '生成后的客户端应保留动态徽标')
+  assert.ok(!template.includes("'文书工作 v'"), '旧徽标文案不应残留')
+  assert.ok(!client.includes("'文书工作 v'"), '生成产物不应残留旧徽标文案')
+  assert.doesNotMatch(template, /'方遒工作台 v0\./)
+  assert.doesNotMatch(client, /'方遒工作台 v0\./)
   const dataLine = client.split(/\r?\n/).find(line => line.trimStart().startsWith('const DATA = '))
   assert.ok(dataLine, 'client.js 应含注入的数据行')
   const data = JSON.parse(dataLine.slice(dataLine.indexOf('const DATA = ') + 'const DATA = '.length).replace(/;$/, ''))
@@ -150,13 +152,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/fangqiu-workflow/SKILL.md', ['0.6.0', '使用协议', '使用说明']],
+    ['skills/fangqiu-workflow/SKILL.md', ['0.6.1', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
   assert.equal(pkg.name, 'dsh-fangqiu-forge')
-  assert.equal(pkg.version, '0.6.0')
+  assert.equal(pkg.version, '0.6.1')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')

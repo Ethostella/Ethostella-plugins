@@ -106,7 +106,7 @@ export function registerExtendedTools(ctx, readSettings, state) {
     async execute(args = {}) {
       try {
         const action = args.action || 'start'; const tv = resolveTaskSettings(state, readSettings, args.runId);
-        if (action === 'start') { if (tv.settings.writing?.generationMode !== 'module') throw new Error('当前冻结设置不是“按逻辑模块生成”；请先在文书设置切换生成方式，再重新 fangqiu_run 生成快照。'); const v = state.modules.start({ runId: tv.runId, task: args.task || '', title: args.title || '', settings: tv.settings }); return { ok: true, ...v, message: '模块会话已启动。请先登记逻辑模块计划（action=plan），之后一次只写一个模块并提交用户审阅。' } }
+        if (action === 'start') { if (tv.settings.writing?.generationMode !== 'module') throw new Error('当前冻结设置不是“按逻辑模块生成”；请先在方遒工作台切换生成方式，再重新 fangqiu_run 生成快照。'); const v = state.modules.start({ runId: tv.runId, task: args.task || '', title: args.title || '', settings: tv.settings }); return { ok: true, ...v, message: '模块会话已启动。请先登记逻辑模块计划（action=plan），之后一次只写一个模块并提交用户审阅。' } }
         const sid = args.sessionId; if (!sid) throw new Error('缺少 sessionId；请用 start 返回值。')
         if (tv.runId && state.modules.get(sid).runId !== tv.runId) throw new Error('该模块会话不属于本轮 runId，不能跨任务使用。');
         if (action === 'status') return { ok: true, ...state.modules.view(state.modules.get(sid)) }

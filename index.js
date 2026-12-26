@@ -84,7 +84,7 @@ export const HELP_TEXT = [
   '/fangqiu-ai <文本与目标>——本地启发式 AI 率评估与自然化改写（非官方检测，默认目标 10%）。',
   '/fangqiu-help——查看本说明。',
   '',
-  '文书设置面板：左侧导航“文书设置”（新对话顶部有“文书设置”入口）。顶部切换古文写作/现代文写作；现代文含文学写作 4 体（小说、散文、诗歌、剧本），选中文学文体时在其下方设置叙事视角、语言风格、情感基调、节奏与篇幅、收束方式及诗体形式（仅诗歌）；通用模块包含角度创新、信息与数据整理评分、整篇或按逻辑模块生成及目标字数与浮动、使用场景/面向对象、文书模式、AI率、表格整理与安全底线。输入框下方和新对话顶部都有“文书模式”“角度创新模式”开关。',
+  '方遒工作台面板：左侧导航“方遒工作台”（新对话顶部有“方遒工作台”入口）。顶部切换古文写作/现代文写作；现代文含文学写作 4 体（小说、散文、诗歌、剧本），选中文学文体时在其下方设置叙事视角、语言风格、情感基调、节奏与篇幅、收束方式及诗体形式（仅诗歌）；通用模块包含角度创新、信息与数据整理评分、整篇或按逻辑模块生成及目标字数与浮动、使用场景/面向对象、文书模式、AI率、表格整理与安全底线。输入框下方和新对话顶部都有“文书模式”“角度创新模式”开关。',
   '默认输出格式：没有特殊要求时，文书正文、撰写报告默认导出 Word 文档（.docx，工具 fangqiu_document）；表格整理与转换默认导出 Excel 工作簿（.xlsx，工具 fangqiu_table）。用户显式指定其他格式或直接对话给正文时优先用户要求。默认输出存会话工作目录下 output/（本地表格默认存原表同目录），同名文件自动加 -2、-3，不覆盖已有文件。',
   '文风库：30 位名家（古代 12 位、现代 18 位），按文体与大致文风罗列；每位给出巅峰期 5 篇学习清单、论证/说理逻辑与风格卡。古文公版可短摘录；现代作家只列书目与风格分析，不内嵌受版权保护原文。自定义文风需保存不少于 500 字的参考文本，存于本插件配置中。',
   'AI率：默认在每次写作输出末尾附本地启发式 AI率提示；用户要求降低时按指定上限，未指定默认 10%。该分数不是第三方官方检测，插件不为检测结果背书；Word 版降 AI 规范适配接口已预留。',
@@ -116,7 +116,7 @@ export function formatWriterDirectory(settings) {
     lines.push('【已保存的自定义文风】')
     for (const c of s.style.customStyles) lines.push(`- ${c.name}（id: ${c.id}；${BRANCH_LABELS[c.branch]}；${c.styleGroup}）`)
   } else lines.push('【已保存的自定义文风】暂无')
-  lines.push('说明：作家“巅峰期五篇”是学习清单而非文学史定评；只用其说理、论证与行文风格，不得伪造引文或冒充作家本人。可在“文书设置→文风库”选择作家或保存自定义文风。')
+  lines.push('说明：作家“巅峰期五篇”是学习清单而非文学史定评；只用其说理、论证与行文风格，不得伪造引文或冒充作家本人。可在“方遒工作台→文风库”选择作家或保存自定义文风。')
   return lines.join('\n')
 }
 
@@ -273,7 +273,7 @@ export function registerRunTool(ctx, readSettings, state = null) {
       const detected = requested === 'auto'
       let mode = detected ? detectMode(task) : requested
       if (detected && mode === 'data' && explicitMode(task) === null && !baseSettings.infoData.enabled) {
-        const closed = '信息与数据整理自动检测已在设置中关闭；请到“文书设置→信息与数据整理”启用，或显式使用 /fangqiu-data。'
+        const closed = '信息与数据整理自动检测已在设置中关闭；请到“方遒工作台→信息与数据整理”启用，或显式使用 /fangqiu-data。'
         return { ...base, mode: 'none', detected: false, instruction: closed, protocol: '', message: closed }
       }
       if (mode === 'task' && baseSettings.innovation.enabled) mode = 'innovation'
