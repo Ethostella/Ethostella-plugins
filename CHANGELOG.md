@@ -67,6 +67,13 @@
 - 发布前 npm 官方注册表对该包返回 E404，未发现同名公开包占据；该结果不等于预留，实际归属以首次成功发布后的注册表回执为准。登录账号的 npm 身份已核对，注册表上的实际公开、完整性与所有权以 [本次发布回执与核验](reports/2026-12-26-npm-publish-receipt.md) 为准。
 - README 与使用说明补充 npm 安装命令，并明确 npm 只分发文件、不会自动写入 DSH profile 或启用 bundle；发布包不含 `node_modules`，开发与 CI 仍用仓库锁文件安装测试依赖。发布元数据回归由 `release-consistency.test.mjs` 守护；凭据不写入仓库、归档、报告或对话。
 
+### npm 0.5.0 正式发布完成（2026-12-26，发布后回执补记）
+
+- **已正式公开发布**：`dsh-literature@0.5.0`（MIT，Ethostella）已上传官方 npm，`dist-tags.latest=0.5.0`，公开地址 <https://www.npmjs.com/package/dsh-literature/v/0.5.0>。发布准备提交 `7fa75af2e6d579889eb51f0172256cffb909ca3d` 已推送到 `origin/main`；[托管 CI run 51885567003](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51885567003) 的 `test` 作业 `completed/success`，本地同源码 **115/115** 通过。在线账号资料确认启用 `auth-and-writes`，注册表 `maintainers` 与 `npm owner ls` 均仅 `ethostella`，`npm access list packages` 返回 `dsh-literature: read-write`。
+- **发布回执与完整性**：首次尝试因账号未启用双重验证被 HTTP 403 / `E403` 拒绝；用户本人启用 2FA 并在浏览器完成一次性安全验证后，`npm publish` 退出码 0。异步受理后官方元数据由短暂 404 变为 HTTP 200，注册表 `time.0.5.0=2026-12-26T02:55:47.719Z`。实际回执 `id=dsh-literature@0.5.0`、`size=498206`、`unpackedSize=1456151`、`entryCount=78`、`shasum=bce358a72b8c0713ab82e511b81f53e1d3900be4`、`integrity=sha512-08+6Jnx7pwUNqEltuU7ZwkMJglW56Crx8UjjRhGTDwBvYf0Gch9itFW4A4mSmFPthH+gc1qlMsSc5pizVKObEw==`，与发布前候选一致。
+- **公开下载与安装冒烟**：无需认证从官方 tarball 下载得到 498206 bytes，SHA-256 `77eb4d39113869a32fc7b153cba464c468377017bbeadc5e942b8323fa2f8728`，与候选逐字节相同。使用独立临时消费目录、全新空 npm cache 从官方 registry 执行 `npm install dsh-literature@0.5.0 --save-exact --ignore-scripts --no-audit --no-fund` 成功，安装版本 0.5.0、无 private、MIT，`client.js` 210711 bytes 且 SHA-256 `5f4750e65bcadfb78dcc03314567567aecc6123d21d2010739764859625ba940`；主入口、体裁与评分导出导入通过。此为分发与模块冒烟，非真实 DSH 宿主重装验收，也未重新实开 Office。
+- **不可变归档与回执补记**：npm 已分发的 TGZ 保留发布准备时快照；发布后的实际回执、凭据不落盘的授权过程、完整下载与安装证据及边界见 [npm 正式发布记录](reports/2026-12-26-npm-publish-receipt.md)，只回填到公开仓库后续文档提交，不重发同版本、不改已发布源码或哈希。
+
 ## 0.4.4 — 2026-12-23
 
 ### 归属、隐私清理与真实 Office/WPS/Excel 实开（2026-12-24，同一 0.4.4 版本）
