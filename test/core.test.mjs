@@ -11,7 +11,7 @@ const load = async name => import('../' + name)
 test('包身份、版本与当前兼容基线声明', async () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-fangqiu-forge')
-  assert.equal(pkg.version, '0.6.1')
+  assert.equal(pkg.version, '0.6.2')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.5 <0.4.0-0')
   for (const key of ['./client', './genres', './writers', './ai-rate', './package.json']) assert.ok(pkg.exports[key], key)
@@ -33,7 +33,7 @@ test('包身份、版本与当前兼容基线声明', async () => {
 })
 
 test('现行运行代码与新界面资源不再使用旧标识', async () => {
-  const active = ['index.js', 'provider.js', 'auto.js', 'config.js', 'settings.js', 'client.js', 'scripts/client-app.js', 'package.json', 'cordis.patch.yml', 'icon.svg', 'locale/zh.json', 'locale/en.json', 'skills/fangqiu-workflow/SKILL.md']
+  const active = ['index.js', 'provider.js', 'auto.js', 'config.js', 'settings.js', 'client.js', 'scripts/client-app.js', 'package.json', 'cordis.patch.yml', 'icon.jpg', 'locale/zh.json', 'locale/en.json', 'skills/fangqiu-workflow/SKILL.md']
   for (const file of active) {
     const text = readFileSync(join(root, file), 'utf8')
     assert.doesNotMatch(text, /shizhi|SHIZHI|史志编撰|史志设置/, file)

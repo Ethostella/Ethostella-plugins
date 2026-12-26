@@ -5,13 +5,14 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { userInfo } from 'node:os'
+import { createHash } from 'node:crypto'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.6.1')
+  assert.equal(pkg.version, '0.6.2')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
@@ -152,13 +153,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/fangqiu-workflow/SKILL.md', ['0.6.1', '使用协议', '使用说明']],
+    ['skills/fangqiu-workflow/SKILL.md', ['0.6.2', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
   assert.equal(pkg.name, 'dsh-fangqiu-forge')
-  assert.equal(pkg.version, '0.6.1')
+  assert.equal(pkg.version, '0.6.2')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')
@@ -175,6 +176,22 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
   assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-fangqiu-forge@' + pkg.version + ' --save-exact'), '使用说明应包含 npm 安装入口')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
+})
+
+test('0.6.2 插件库图标：作者手书“方遒”原图随包导出且满足宿主格式与体积限制', () => {
+  assert.equal(pkg.icon, undefined, '不应由顶层 icon 覆盖编辑器/插件库元数据')
+  assert.equal(pkg.exports['./icon'], './icon.jpg')
+  assert.ok(pkg.files.includes('icon.jpg'), '新图标必须随 npm 包发布')
+  assert.ok(!pkg.files.includes('icon.svg'), '旧图标不再进入发布清单')
+  assert.equal(existsSync(join(root, 'icon.svg')), false, '旧图标文件应移除')
+  const icon = readFileSync(join(root, pkg.exports['./icon']))
+  assert.equal(icon.length, 94187, '保留所供 JPEG 的原始字节数')
+  assert.ok(icon.length <= 256 * 1024, '宿主插件图片上限为 256 KiB')
+  assert.deepEqual([...icon.subarray(0, 3)], [0xff, 0xd8, 0xff], '必须是 JPEG（SOI 标记）')
+  // 所供文件在 EOI（偏移 94161）之后还带 24 个非像素字节；原样保留，不把尾部字节当作图片内容。
+  const eoi = icon.indexOf(Buffer.from([0xff, 0xd9]), 2)
+  assert.ok(eoi > 0, 'JPEG 码流必须包含 EOI 结束标记')
+  assert.equal(createHash('sha256').update(icon).digest('hex'), '71b4f37a046914e955dd4c0c007da88b7c4db2b5bf246163a05d93d67f88cf5a', '字画原图不得被无意替换、重编码或加白底')
 })
 
 test('0.4.4 发布文本隐私回归：不携带本机用户名、具体 Windows 用户目录或个人账号标识', () => {

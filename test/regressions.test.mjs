@@ -125,7 +125,7 @@ test('fangqiu_scoring 工具契约：携带运行时版本标记，rules/prechec
     const rules = await tool.execute({ action: 'rules' }, exec)
     assert.equal(rules.ok, true, rules.error)
     assert.deepEqual(rules.runtime, SCORING_RUNTIME)
-    assert.equal(rules.runtime.packageVersion, '0.6.1')
+    assert.equal(rules.runtime.packageVersion, '0.6.2')
     assert.equal(rules.catalog.fiveDimension.genreProfiles.argument.max.logic, 28)
     assert.equal(rules.catalog.fiveDimension.genreProfiles.general.max.evidence, 30)
     assert.match(rules.markdown, /分文体|议论文/)

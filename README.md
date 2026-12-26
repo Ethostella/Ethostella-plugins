@@ -2,10 +2,10 @@
 
 > **书生意气，挥斥方遒。** 一个为文职工作而生、也为认真写好每一篇文章而打磨的 DeepSeek Harness 双板块写作工作台。
 
-当前版本：**0.6.1**。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.1”）。
+当前版本：**0.6.2**。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.2”）。
 
 - **独立仓库（0.6.0 起）**：[Ethostella/dsh-fangqiu-forge](https://github.com/Ethostella/dsh-fangqiu-forge) · [问题与建议](https://github.com/Ethostella/dsh-fangqiu-forge/issues)
-- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.1，注册表 `latest=0.6.1`；安装：`npm install dsh-fangqiu-forge@0.6.1 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.1 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)（[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**发布完成不等于当前已打开的 DSH 进程已重载到 0.6.1**。
+- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.2，注册表 `latest=0.6.2`；安装：`npm install dsh-fangqiu-forge@0.6.2 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.2 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.2-publication-receipt.md)（[0.6.1 界面命名回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)、[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**发布完成不等于当前已打开的 DSH 进程已重载到 0.6.2**。
 - **旧包与旧仓库**：`dsh-literature` 的 0.5.2 及更早发布保持不动，不追改、不重发；旧 monorepo `Ethostella-plugins` 不再承载插件开发。历史记录中的旧名是当时的真实名称。
 
 ## 开发原因
@@ -50,7 +50,7 @@
 - **代码化评分与统计**：`fangqiu_scoring` 做五维评分（八档分文体权重、红线硬否决、原文引文逐字回对、本地规则预检、历史统计），汇总创新与数据质量结果，导出带冻结、筛选、色阶、原生柱状图与合并单元格的六表统计 `.xlsx`；`fangqiu_data_quality` 对四类资料整理逐项诚实评分。评分是量规，不是独立盲评或官方认证。
 - **文档与表格**：`fangqiu_table` 严格按原表整理 Word/Excel/CSV/TSV/Markdown；`fangqiu_document` 默认输出 Word，提供通用式、公文式、学术论文式预设（页眉页脚、目录域、页码、摘要关键词由 Word 更新域与渲染，插件不预计算分页）；`fangqiu_revision` 输出前后对照 Excel。
 - **AI 痕迹本地启发式评估**：`fangqiu_ai_rate` 评估、保守自然化预改写并复测；**不是知网、维普等第三方官方检测**，引擎标识 `dsh-fangqiu-local-heuristic-v1`。
-- **界面与设置**：左侧“方遒工作台”分 **古文写作 / 现代文写作 / 通用** 三页签，渐进折叠，标题、页签、右上角版本徽标与底部保存栏固定，仅中间表单滚动；输入框与新对话入口保留文书模式、角度创新模式开关；`/fangqiu-*` 显式命令在关闭自动检测时仍可用。主要设置读取顺序：显式用户要求 → 本轮冻结快照 → 面板默认值。
+- **界面与设置**：左侧“方遒工作台”分 **古文写作 / 现代文写作 / 通用** 三页签，渐进折叠，标题、页签、右上角版本徽标与底部保存栏固定，仅中间表单滚动；输入框与新对话入口保留文书模式、角度创新模式开关；`/fangqiu-*` 显式命令在关闭自动检测时仍可用。主要设置读取顺序：显式用户要求 → 本轮冻结快照 → 面板默认值。**插件库图标**自 0.6.2 起使用作者提供的“方遒”手书题字照片（`icon.jpg`，保留原图纸底与墨迹）；侧栏内的单线书本导航图标不随之更换。
 
 ## 三、命令与工具速查
 

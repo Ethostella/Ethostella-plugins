@@ -412,7 +412,7 @@ test('client 设置面板：标题、右上角徽标与导航标签统一为方�
   const versionBadges = badges.filter(text => /^方遒工作台 v\d+\.\d+\.\d+$/.test(text))
   assert.deepEqual(versionBadges, ['方遒工作台 v' + DATA.packageVersion], '右上角应只显示一个当前版本的方遒工作台徽标')
   assert.ok(badges.includes('7 大类 · 42 文体 · 12 项属性'), '原有动态数量徽章应保留')
-  assert.equal(DATA.packageVersion, '0.6.1')
+  assert.equal(DATA.packageVersion, '0.6.2')
   assert.ok(!textOf(tree).includes('文书设置'), '正常设置面板不应残留旧标题')
   assert.ok(!textOf(tree).includes('文书工作 v'), '正常设置面板不应残留旧徽标')
   const sidebar = panel.registrations.find(meta => meta.name === 'sidebar.panellist')

@@ -1,6 +1,6 @@
 # dsh-fangqiu-forge 使用协议与风险告知
 
-适用版本：**0.6.1**　｜　生效日期：2026-12-23　｜　最近修订：2026-12-26　｜　适用包：`dsh-fangqiu-forge`（界面名“方遒工坊”，设置面板与导航入口称“方遒工作台”）
+适用版本：**0.6.2**　｜　生效日期：2026-12-23　｜　最近修订：2026-12-26　｜　适用包：`dsh-fangqiu-forge`（界面名“方遒工坊”，设置面板与导航入口称“方遒工作台”）
 
 > 本文件说明 dsh-fangqiu-forge 的使用条件、功能边界、支持范围与风险承担，不是对 MIT 许可证的修改。若本文件与适用法律、平台规则或你所在机构的制度不一致，以法律、平台规则和机构制度为准。
 
@@ -68,10 +68,10 @@ DSH 提供版本豁免能力，用于在明确知情后接受插件与运行版�
 2. CLI 示例（仅作精确配对说明，需要当前 DSH 支持该子命令；需自行替换 profile 名，且必须是已安装到该 profile 的插件版本）：
 
    ```text
-   dsh plugin --profile <你的 profile> allow-version dsh-fangqiu-forge@0.6.1 --dsh-version 0.3.0-rc.3 --accept-risk
+   dsh plugin --profile <你的 profile> allow-version dsh-fangqiu-forge@0.6.2 --dsh-version 0.3.0-rc.3 --accept-risk
    ```
 
-3. `dsh-fangqiu-forge@0.6.1` + `0.3.0-rc.3` 的授权不会覆盖其他插件版本或 DSH 版本；升级到 0.6.2 或更高版本、其他 DSH 运行时或撤销后均需重新评估，不保证仍能授权。授权在宿主下次组合时生效（在线 profile 可能即时重挂载，启动型 profile 可能需重启），以宿主回执为准。
+3. `dsh-fangqiu-forge@0.6.2` + `0.3.0-rc.3` 的授权不会覆盖其他插件版本或 DSH 版本；升级到 0.6.3 或更高版本、其他 DSH 运行时或撤销后均需重新评估，不保证仍能授权。授权在宿主下次组合时生效（在线 profile 可能即时重挂载，启动型 profile 可能需重启），以宿主回执为准。
 
 **强制豁免不是修复，必须理解以下边界：**
 
