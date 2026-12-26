@@ -54,3 +54,7 @@
 - 复现材料：`make-sparse.mjs`、`sparse-200001x2001.xlsx`、`worker-sparse.mjs`；`make-docx-bomb.mjs`、`sparse-grid.docx`、`worker-docx.mjs`。
 - 修复后输出：`after-worker-sparse.txt`、`after-worker-docx.txt`；全量测试原始输出：`after-runtime-tests.txt`。
 - 源码与夹具哈希/版本记录见 `hashes.json`（本地证据目录，不随 npm 包发布）。本报告为脱敏记录，不包含个人账号、凭据或用户文稿内容。
+
+## 六、致谢
+
+感谢 [Sleeping-EN](https://github.com/Sleeping-EN) 和烬月（他的 GPT）在项目审查工作中的帮助。致谢记录的是审查工作的贡献，不表示对本报告结论、修复实现或发布物的额外背书；此节为发布后文档补记，不改变已发布的 npm `0.5.1` 归档。

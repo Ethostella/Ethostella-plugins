@@ -198,6 +198,10 @@
 - **发布范围**：npm `0.5.0` 归档保持不可变，不重发旧版本；本轮修复进入 `0.5.1` 并同步到 GitHub 与 npm。使用者需实际安装新版并更新/重载插件才生效；未重载的旧进程仍可能运行 0.5.0。
 - **发布完成回执（2026-12-26）**：GitHub `main` 已同步，两份提交的托管 CI run `51893577042`、`51893633077` 均实际 `completed/success`；官方 npm `latest=0.5.1`，独立下载实测 509981 bytes、SHA-256 `e6406558c9faaf2311af4917085b0229220e99a3dc0fab8abcab689f5d5551ef`，与注册表完整性一致。官方归档原样解包为 117 通过、2 个缺仓库锁文件的发布自检失败；隔离副本补锁后 119/119，区分口径与证据见[发布回执](reports/2026-12-26-npm-publish-receipt-0.5.1.md)。
 
+## 致谢
+
+感谢 [Sleeping-EN](https://github.com/Sleeping-EN) 和烬月（他的 GPT）在项目审查工作中的帮助。
+
 ## 附：工作区配套——写作流程编排器（不随插件包发布）
 
 - **位置**：工作区 `literature-workflow/`，含 `workflow.mjs`（编排器）、`workflow.test.mjs`（24 项 mock 测试）、`README.md` 与 `CHANGELOG.md`；工作区根 `AGENTS.md` 写入强制使用规则，另有长期记忆规则。插件安装目录内不含该编排器。
