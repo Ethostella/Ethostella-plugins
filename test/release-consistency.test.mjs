@@ -11,7 +11,7 @@ const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.5.0')
+  assert.equal(pkg.version, '0.5.1')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
@@ -141,13 +141,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/literature-workflow/SKILL.md', ['0.5.0', '使用协议', '使用说明']],
+    ['skills/literature-workflow/SKILL.md', ['0.5.1', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
   assert.equal(pkg.name, 'dsh-literature')
-  assert.equal(pkg.version, '0.5.0')
+  assert.equal(pkg.version, '0.5.1')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')
@@ -160,9 +160,9 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.equal(lock.packages[''].name, pkg.name)
   assert.equal(lock.packages[''].version, pkg.version)
   const readme = read('README.md')
-  assert.ok(readme.includes('npm install dsh-literature@0.5.0 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
+  assert.ok(readme.includes('npm install dsh-literature@0.5.1 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
-  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.0 --save-exact'), '使用说明应包含 npm 安装入口')
+  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.1 --save-exact'), '使用说明应包含 npm 安装入口')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
 })
 

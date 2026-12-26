@@ -1,6 +1,6 @@
 # dsh-literature 使用说明
 
-适用版本：**0.5.0**　｜　更新日期：2026-12-24　｜　包名：`dsh-literature`（界面名“文书工作”）
+适用版本：**0.5.1**　｜　更新日期：2026-12-26　｜　包名：`dsh-literature`（界面名“文书工作”）
 
 > 使用前请先阅读[使用协议与风险告知](USAGE_AGREEMENT.md)。本说明帮助使用者快速开始；执行模型须遵守的细则是[文书工作提示词协议](PROMPT_PROTOCOL.md)。
 
@@ -17,9 +17,9 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 ## 二、安装、启用与确认版本
 
 1. 确认 DSH 版本匹配 `>=0.3.0-rc.4 <0.4.0-0`。**自 0.4.4 起不支持、不适配 0.3.0-rc.3**；不要用旧版本强制安装后再反馈 rc.3 兼容问题。强制版本豁免的风险见[使用协议第五节](USAGE_AGREEMENT.md#五dsh-版本兼容政策停止适配-030-rc3-与强制豁免风险)。
-2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-literature@0.5.0 --save-exact`（官方 registry、MIT）；npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下 `local-plugins/dsh-literature-0.3.0`；目录名中的 `0.3.0` 是历史路径，不是包版本，请以 `package.json` 和运行指纹为准。
+2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-literature@0.5.1 --save-exact`（官方 registry、MIT）；npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下 `local-plugins/dsh-literature-0.3.0`；目录名中的 `0.3.0` 是历史路径，不是包版本，请以 `package.json` 和运行指纹为准。
 3. 更新源码或版本后，重载插件/刷新页面；Host 侧工具可能仍缓存旧模块，必要时重启 DSH。磁盘文件更新不等于当前会话已加载。
-4. 生效检查：设置面板徽标显示“文书工作 v当前版本”；或在工具测试中调用 `literature_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.5.0`、`runtime.contract` 以 `scoring@0.5.0` 开头。
+4. 生效检查：设置面板徽标显示“文书工作 v当前版本”；或在工具测试中调用 `literature_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.5.1`、`runtime.contract` 以 `scoring@0.5.1` 开头。
 5. 版本归属：本版本以 **Ethostella** 署名，原创代码采用 MIT License，设置面板底部显示“© 2026 Ethostella”。嵌入参考文本的来源与授权另见[嵌入材料来源、授权与归属说明](MATERIALS_ATTRIBUTION.md)：用户已说明这些材料为本人撰写或手机端 DeepSeek 生成，并确认按与项目相同的 MIT 许可随项目分发。
 
 ## 三、界面、开关与设置优先级
@@ -101,7 +101,7 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 ## 七、版本不兼容与故障排查
 
 1. **插件未出现或被禁用**：先核对 DSH 是否为 `0.3.0-rc.4` 或声明范围内版本、插件是否已启用、是否更新后未重载。rc.3 被拒绝属于预期，不应通过强制豁免当作兼容修复；如坚持豁免，先读[使用协议第五节](USAGE_AGREEMENT.md#五dsh-版本兼容政策停止适配-030-rc3-与强制豁免风险)并备份。
-2. **界面像旧版或工具参数不生效**：用 `literature_scoring action=rules` 看 `runtime.packageVersion` 与 `runtime.contract`。本次规则同步仍为 0.5.0，新指纹的 `runtime.contract` 以 `+export-typography` 结尾，`runtime.features` 含 `export-typography`、`rule-sync`；缺少这些标记说明宿主仍加载旧模块。重载插件并刷新页面；Host 缓存旧模块时需重启 DSH。重载后新的写作协议与 `rules` 响应才带同步规则，旧导出文件不追溯改写。
+2. **界面像旧版或工具参数不生效**：用 `literature_scoring action=rules` 看 `runtime.packageVersion` 与 `runtime.contract`。本次规则同步仍为 0.5.1，新指纹的 `runtime.contract` 以 `+export-typography` 结尾，`runtime.features` 含 `export-typography`、`rule-sync`；缺少这些标记说明宿主仍加载旧模块。重载插件并刷新页面；Host 缓存旧模块时需重启 DSH。重载后新的写作协议与 `rules` 响应才带同步规则，旧导出文件不追溯改写。
 3. **报错或生成不完整**：保留错误消息、输入文件副本、当前版本和输出路径，不要反复覆盖原件；先回到声明支持环境的新副本复现，再决定是否报告。强制豁免环境的故障不在支持承诺内。
-4. **文件报错**：若提示仅允许会话工作目录内的相对路径、缺少会话目录或拒绝链接，请确认调用上下文和相对路径（不是文件不存在就绕过限制）。若提示 ZIP/OOXML 加密、条目超限、压缩比异常或 CRC/长度校验失败，先检查文件来源与完整性，不要用改名或跳过校验规避；CSV 公式中和无法确认时可用 `literature_table action=read` 只读查看原表。
+4. **文件报错**：若提示仅允许会话工作目录内的相对路径、缺少会话目录或拒绝链接，请确认调用上下文和相对路径（不是文件不存在就绕过限制）。若提示 ZIP/OOXML 加密、条目超限、压缩比异常或 CRC/长度校验失败，先检查文件来源与完整性，不要用改名或跳过校验规避；CSV 公式中和无法确认时可用 `literature_table action=read` 只读查看原表。若提示 Word/Excel 表格超过可安全解析上限（最多 50000 行、Word 2000 列 / Excel 2001 列、合计 1000000 个网格单元），说明该文件超出当前读取资源边界，请先拆分原文件；不要通过压缩包改写或绕过检查。
 5. **需要更多细节**：安装与功能全表见 [README](../README.md)，版本变更见 [CHANGELOG](../CHANGELOG.md)，执行规则见[提示词协议](PROMPT_PROTOCOL.md)，风险与责任见[使用协议](USAGE_AGREEMENT.md)。

@@ -11,7 +11,7 @@ const load = async name => import('../' + name)
 test('包身份、版本与当前兼容基线声明', async () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-literature')
-  assert.equal(pkg.version, '0.5.0')
+  assert.equal(pkg.version, '0.5.1')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.4 <0.4.0-0')
   for (const key of ['./client', './genres', './writers', './ai-rate', './package.json']) assert.ok(pkg.exports[key], key)

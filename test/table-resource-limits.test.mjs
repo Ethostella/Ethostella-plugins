@@ -1,4 +1,4 @@
-// 0.5.0 二轮安全回归：DOCX gridSpan / XLSX 稀疏坐标的矩阵放大上限；正常读写不回退。
+// 0.5.1 二轮安全回归：DOCX gridSpan / XLSX 稀疏坐标的矩阵放大上限；正常读写不回退。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
