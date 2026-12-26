@@ -200,7 +200,7 @@
 
 ## 致谢
 
-感谢 [Sleeping-EN](https://github.com/Sleeping-EN) 和烬月（他的 GPT）在项目审查工作中的帮助。
+感谢 [Sleeping-EN](https://github.com/Sleeping-EN) 和烬月（他的 ChatGPT）在开发工作中对我的支持，感谢他们在繁忙之余帮助我完成审核工作，帮助我筛查出一系列漏洞和不足，为此我在此致以最诚挚的感谢。
 
 ## 附：工作区配套——写作流程编排器（不随插件包发布）
 
