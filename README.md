@@ -6,6 +6,8 @@
 
 **公开源码仓库**：[Ethostella-plugins](https://github.com/Ethostella/Ethostella-plugins) 的 `dsh-literature/` 子目录。仓库根 README 是插件索引，仓库根 `.github/workflows/test.yml` 是实际生效的 CI；[问题反馈](https://github.com/Ethostella/Ethostella-plugins/issues) 请使用仓库 Issues，勿附带密钥或真实私人文档。
 
+**npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**（MIT），发布到官方 `https://registry.npmjs.org/`。安装分布用 `npm install dsh-literature@0.5.0 --save-exact`；下载完整性与来源以 npm 注册表回执为准。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
+
 **新使用者请先读**：[使用协议与风险告知](docs/USAGE_AGREEMENT.md)（用途边界、责任、数据隐私、停止适配 rc.3 与强制版本豁免风险）与[使用说明](docs/USER_GUIDE.md)（安装确认、设置、常见任务、命令工具与故障排查）。执行模型还须遵守[文书工作提示词协议](docs/PROMPT_PROTOCOL.md)。
 
 > 2026-12-22 自建基准：评分规则、六维得分、全部检查项、缺陷复现与覆盖边界见 [0.4.0 工作流与回归基准报告](reports/0.4.0-workflow-benchmark-2026-12-22.md)。这是自建工程评测，不是官方认证，也不以流程通过代替真实文章质量。
@@ -15,6 +17,7 @@
 - `engines.dsh` 为 `>=0.3.0-rc.4 <0.4.0-0`，最低基线 **0.3.0-rc.4**，上限排除 0.4.0-0 及以上。**自 0.4.4 起不再为 DSH 0.3.0-rc.3 做适配、回归测试、迁移或兼容修复，也不承诺其能加载或正常使用**；rc.3 与 0.4.x 等声明范围外版本由宿主按不兼容处理。声明支持不等于所有功能或 Office 组合均已实机验收，边界见§十一与[使用协议](docs/USAGE_AGREEMENT.md)。
 - **强制版本豁免不是修复**：通过 DSH 版本豁免在 rc.3 等受排除版本上强制安装，仅表示知情后接受风险。可能发生插件/bundle 加载失败、工具 schema 被拒绝、导出或会话持久化失败、数据损坏或丢失、宿主不稳定等；风险由使用者自担（法律强制规定除外），且该版本仍不受本插件支持。不要在生产环境或不可丢失的资料上尝试；确需尝试前先备份 profile、插件配置、会话存储与全部重要输出。详见[使用协议第五节](docs/USAGE_AGREEMENT.md)。
 - 插件包格式：`dsh.bundle.patch`、`dsh.client`（web，立即加载）、左侧导航 `sidebar.panellist`、`configForms` 命名空间 `literature`。
+- **npm 发布包**：首个对外版本为 `dsh-literature@0.5.0`。`package.json` 已移除 `private`，以 `publishConfig` 明确官方 `https://registry.npmjs.org/` 与公开访问；可用 `npm install dsh-literature@0.5.0 --save-exact` 获取发布归档，用 `npm view dsh-literature@0.5.0 dist.integrity dist.tarball` 核对。npm 只分发文件，不在安装时自动写入 DSH profile 或启用插件；发布归档不含 `node_modules`，开发与 CI 仍从仓库用 `npm ci` 安装锁定的测试依赖。
 - 当前环境以 profile 的 `local-plugins/dsh-literature-0.3.0` 为安装目录（目录名保留 0.3.0 仅为兼容旧 `link:` 路径；`package.json` 版本已是 **0.5.0**），在 profile `package.json` 以 `link:` 接入，bundle 名为 `dsh-literature`。更新源码后需在插件管理启用刷新或完整刷新界面，旧窗口可能仍显示上一版客户端；若改动的是 host 侧工具代码（如 `index.js` 的入参处理），运行中的宿主进程也可能缓存旧模块，需重载/重启 DSH 后再验证新行为。此前观测到的设置/评分新版代码未生效属于宿主缓存旧模块，已通过关闭再开启插件重载后实测新工具生效；未重载时磁盘修改不等于在线生效。
 - 旧 0.2.0 扁平配置（顶层 `template` / `outline` / `principles`）自动迁移进 `ancient`，原有体例、篇目、文风与自定义原则保留；读取为只读合并。0.3.0 的 `schemaVersion: 3` 配置继续兼容，新增字段读取时补默认值。
 - 安装/重载时不要删除或覆盖其他插件的 `node_modules`，尤其不要删除被宿主进程使用的数据库文件。本插件运行时只用 Node 内置模块和宿主提供的 `@deepseek-ai/schemastery`，不新增第三方运行依赖；`@deepseek-ai/schemastery` 另以 `3.20.1` 锁为开发依赖，仅用于本地测试/CI；仓库内提交的 `package-lock.json` 固定传递依赖及完整性哈希（npm 发布归档默认不打包该锁文件，开发/CI 从仓库读取）。

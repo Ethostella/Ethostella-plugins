@@ -17,7 +17,7 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 ## 二、安装、启用与确认版本
 
 1. 确认 DSH 版本匹配 `>=0.3.0-rc.4 <0.4.0-0`。**自 0.4.4 起不支持、不适配 0.3.0-rc.3**；不要用旧版本强制安装后再反馈 rc.3 兼容问题。强制版本豁免的风险见[使用协议第五节](USAGE_AGREEMENT.md#五dsh-版本兼容政策停止适配-030-rc3-与强制豁免风险)。
-2. 通过 profile 的 bundle 接入并启用插件。当前本机安装以 `link:` 指向 profile 下 `local-plugins/dsh-literature-0.3.0`；目录名中的 `0.3.0` 是历史路径，不是包版本，请以 `package.json` 和运行指纹为准。
+2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-literature@0.5.0 --save-exact`（官方 registry、MIT）；npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下 `local-plugins/dsh-literature-0.3.0`；目录名中的 `0.3.0` 是历史路径，不是包版本，请以 `package.json` 和运行指纹为准。
 3. 更新源码或版本后，重载插件/刷新页面；Host 侧工具可能仍缓存旧模块，必要时重启 DSH。磁盘文件更新不等于当前会话已加载。
 4. 生效检查：设置面板徽标显示“文书工作 v当前版本”；或在工具测试中调用 `literature_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.5.0`、`runtime.contract` 以 `scoring@0.5.0` 开头。
 5. 版本归属：本版本以 **Ethostella** 署名，原创代码采用 MIT License，设置面板底部显示“© 2026 Ethostella”。嵌入参考文本的来源与授权另见[嵌入材料来源、授权与归属说明](MATERIALS_ATTRIBUTION.md)：用户已说明这些材料为本人撰写或手机端 DeepSeek 生成，并确认按与项目相同的 MIT 许可随项目分发。

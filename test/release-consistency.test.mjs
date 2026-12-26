@@ -145,6 +145,27 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
+test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
+  assert.equal(pkg.name, 'dsh-literature')
+  assert.equal(pkg.version, '0.5.0')
+  assert.ok(!pkg.private, '公开 npm 包不得声明 private')
+  assert.equal(pkg.license, 'MIT')
+  assert.equal(pkg.author, 'Ethostella')
+  assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org/')
+  assert.equal(pkg.publishConfig?.access, 'public')
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('dsh-plugin') && pkg.keywords.includes('deepseek-harness'))
+  const lock = JSON.parse(read('package-lock.json'))
+  assert.equal(lock.name, pkg.name)
+  assert.equal(lock.version, pkg.version)
+  assert.equal(lock.packages[''].name, pkg.name)
+  assert.equal(lock.packages[''].version, pkg.version)
+  const readme = read('README.md')
+  assert.ok(readme.includes('npm install dsh-literature@0.5.0 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
+  assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
+  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.0 --save-exact'), '使用说明应包含 npm 安装入口')
+  assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
+})
+
 test('0.4.4 发布文本隐私回归：不携带本机用户名、具体 Windows 用户目录或个人账号标识', () => {
   const files = []
   const visit = rel => {

@@ -61,6 +61,12 @@
 - [GitHub Actions run 51882683287](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51882683287) 的 `test` 作业在托管 `ubuntu-latest` runner 上于 2026-12-26 实际运行完成，`conclusion=success`；代码检出、Node 安装、锁文件依赖安装、全量测试、重建设置面板、核对已提交 `client.js`、打包内容检查和收尾步骤均为 `success`。原发布检查报告 M-04 关闭，执行边界与原始回执见 [真实推送与 Actions 实跑补记](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。
 - 本地同提交用系统 npm/Node 24 实跑 **114/114 通过**；CI 云日志匿名下载被 403 拒绝，未读取云端测试原文或条数，不把本地条数写成云端日志。真实宿主重载、重载后新版 Word/WPS/Excel 实开、跨平台与正式 npm 发布仍未验证；本次仅确认公开源码推送与 CI 实跑。
 
+### 首个正式 npm 发布准备（2026-12-26，同一 0.5.0 版本）
+
+- 首个对外发布的 npm 版本定为 **0.5.0**，不另起版本号；此前生成的 TGZ 仅为本机预演归档，从未上传 npm。`package.json` 移除 `private`，新增 `publishConfig`（官方 `https://registry.npmjs.org/`、`access: "public"`）与检索关键词，`name` 保持 `dsh-literature`、`version` 保持 0.5.0、`license` 保持 MIT、署名 Ethostella。
+- 发布前 npm 官方注册表对该包返回 E404，未发现同名公开包占据；该结果不等于预留，实际归属以首次成功发布后的注册表回执为准。登录账号的 npm 身份已核对，注册表上的实际公开、完整性与所有权以 [本次发布回执与核验](reports/2026-12-26-npm-publish-receipt.md) 为准。
+- README 与使用说明补充 npm 安装命令，并明确 npm 只分发文件、不会自动写入 DSH profile 或启用 bundle；发布包不含 `node_modules`，开发与 CI 仍用仓库锁文件安装测试依赖。发布元数据回归由 `release-consistency.test.mjs` 守护；凭据不写入仓库、归档、报告或对话。
+
 ## 0.4.4 — 2026-12-23
 
 ### 归属、隐私清理与真实 Office/WPS/Excel 实开（2026-12-24，同一 0.4.4 版本）
