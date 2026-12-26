@@ -33,4 +33,10 @@
 
 - npm 要求发布账号通过官方交互式一次性验证码验证；凭据、验证码及验证链接不写入本回执或仓库。首个 OTP 确认后 npm 调试日志显示 `PUT https://registry.npmjs.org/dsh-literature` 返回 HTTP 202、`verbose exit 0`、`info ok`，并提示包正在异步处理、可能需要几分钟才可读取。
 - 异步处理初期版本端点仍返回 404，`npm view` 一度失败，重试发布也被注册表拒绝；按幂等原则没有反复提交。随后版本端点转为 HTTP 200，`npm view` 的真实回读显示 `latest=0.5.2` 与上表归档校验值；最终成功是官方 registry 与下载归档的独立回读，不把早期失败或外层命令的误报当成发布结果。
-- 本回执核验的是 npm 分发归档、其元数据与本地构建产物的对应关系；不替代真实 DSH 窗口重载后验收、Office/WPS 实开、跨平台验收或云端 CI。适配、测试及未验证边界见[0.5.2 适配与验证记录](2026-12-26-rc5-adaptation-and-verification-0.5.2.md)。
+- 本回执核验的是 npm 分发归档、其元数据与本地构建产物的对应关系；不替代真实 DSH 窗口重载后验收、Office/WPS 实开或跨平台验收。适配、测试及未验证边界见[0.5.2 适配与验证记录](2026-12-26-rc5-adaptation-and-verification-0.5.2.md)。
+
+## 四、GitHub 同步与云端运行回读
+
+- 本轮同步提交：`919ff03cdf777f09ecfd1a3a29de985c1ef34122`（`release: dsh-literature 0.5.2 for DSH rc.5`），推送到 `https://github.com/Ethostella/Ethostella-plugins.git` 的 `main`。推送后匿名 GitHub API 回读该提交：17 个文件变化，176 行新增、61 行删除，提交信息与推送结果一致。
+- 该提交触发的 GitHub Actions 工作流 `test`（run `51904844210`，event `push`）经 API 轮询从 `in_progress` 转为 `completed`，`conclusion=success`；记录见 [Actions run 51904844210](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51904844210)。这是对云端运行结论的实际回读，不是对云端原始日志的逐行审阅。
+- 推送前在最终暂存源码再次全量测试：**119/119 通过**；重建 `client.js` 仍为 210711 bytes、SHA-256 `fd05ecd2394cd85482e935e9719f2f443d42507f22f6986763b1c522a772dd78`，与 npm 官方归档解包客户端一致。发布状态回执的后续文档补记仅进入 GitHub，不改变已发布 tarball 或上述哈希。

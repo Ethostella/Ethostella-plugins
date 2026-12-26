@@ -4,7 +4,7 @@
 
 当前版本：**0.5.2**。由旧史志工作插件整体重构更名而来，包名 `dsh-literature`，界面显示名“文书工作”。权威设置读取顺序：显式用户要求 → 本轮冻结的设置快照 → 设置面板默认值。
 
-**公开源码仓库**：[Ethostella-plugins](https://github.com/Ethostella/Ethostella-plugins) 的 `dsh-literature/` 子目录。仓库根 README 是插件索引，仓库根 `.github/workflows/test.yml` 是实际生效的 CI；[问题反馈](https://github.com/Ethostella/Ethostella-plugins/issues) 请使用仓库 Issues，勿附带密钥或真实私人文档。
+**公开源码仓库**：[Ethostella-plugins](https://github.com/Ethostella/Ethostella-plugins) 的 `dsh-literature/` 子目录。仓库根 README 是插件索引，仓库根 `.github/workflows/test.yml` 是实际生效的 CI；[问题反馈](https://github.com/Ethostella/Ethostella-plugins/issues) 请使用仓库 Issues，勿附带密钥或真实私人文档。0.5.2 适配与发布回执提交 `919ff03` 触发的 [GitHub Actions `test` 作业](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51904844210)经 GitHub API 回读为 `completed/success`；云端原始日志未下载，本地 Node 22 与 Node 24 的实测见适配记录。
 
 **npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**，当前已发布版本 **0.5.2**（MIT，官方 `latest=0.5.2`），发布到官方 `https://registry.npmjs.org/`。安装当前版本用 `npm install dsh-literature@0.5.2 --save-exact`；[0.5.2 发布回执和完整性核验](reports/2026-12-26-npm-publish-receipt-0.5.2.md)记录已发布归档、哈希、下载解包与验证边界，[0.5.1 历史回执](reports/2026-12-26-npm-publish-receipt-0.5.1.md)仅记录上一版。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
 

@@ -16,6 +16,7 @@
 
 - **已真实发布**：`dsh-literature@0.5.2`（MIT，Ethostella）已上传官方 npm，`dist-tags.latest=0.5.2`，注册表 `time["0.5.2"]=2026-12-26T05:43:42.162Z`。官方 tarball 无需认证下载 HTTP 200、为 **520257 bytes**、解包 **82** 个文件；独立复算 SHA-1 `4758ba978d500e08b2c1fd4d8c229800a00462f8`、SHA-256 `d500304bcf0406a1f00f4a33f4ea1a89b76d5aacea6e5f284ec011d7e05e09dd`、SHA-512 Base64 均与注册表 `dist` 一致；解包后 `client.js` 哈希与重建产物一致，发布元数据回读版本与引擎范围正确。完整回执、授权凭据不落盘过程及验证边界见 [0.5.2 npm 发布与完整性回执](reports/2026-12-26-npm-publish-receipt-0.5.2.md)。
 
+- **GitHub 同步与云端回读**：适配、测试与发布回执提交 `919ff03cdf777f09ecfd1a3a29de985c1ef34122` 已推送到 `Ethostella/Ethostella-plugins` 的 `main`；GitHub API 回读该提交含 17 个文件、176 行新增与 61 行删除，触发的 `test` 工作流 run `51904844210` 最终为 `completed/success`（仅回读运行状态，未下载云端原始日志）。同步前在最终暂存源码再次运行全量测试 **119/119 通过**，重建 `client.js` 哈希仍与官方归档解包结果一致。
 - **不可变快照与验证边界**：本节与发布回执只进入 GitHub 后续文档提交；已发布 tarball、运行时源码、客户端与历史归档不因此改写，不重发 0.5.2。发布成功不等于真实 DSH 窗口已重载到新版，也不等于 Office/WPS 实开或云端流水线结果；这些边界仍按回执与适配记录如实区分。
 
 ## 0.5.1 — 2026-12-26
