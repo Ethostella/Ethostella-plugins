@@ -1,5 +1,5 @@
 /**
- * Bundled skill provider for dsh-literature.
+ * Bundled skill provider for dsh-fangqiu-forge.
  *
  * Skills live under ./skills/<name>/SKILL.md. The loaded content appends the
  * package README and the prompt protocol verbatim, so the model always reads
@@ -9,7 +9,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const PROVIDER_NAME = 'literature'
+export const PROVIDER_NAME = 'fangqiu'
 
 const SOURCE = 'bundled'
 const BUNDLED_SKILL_RANK = 600
@@ -19,7 +19,7 @@ const README_PATH = fileURLToPath(new URL('./README.md', import.meta.url))
 const PROTOCOL_PATH = fileURLToPath(new URL('./docs/PROMPT_PROTOCOL.md', import.meta.url))
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export class LiteratureSkillProvider {
+export class FangqiuSkillProvider {
   name = PROVIDER_NAME
 
   constructor(ctx, isEnabled) {
@@ -76,7 +76,7 @@ export class LiteratureSkillProvider {
       source: SOURCE,
       resourceBase: { kind: 'directory', path: locator.directory },
       path: locator.file,
-      content: `${parsed.content}\n\n---\n\n# README.md（全文嵌入，保持可读）\n\n${readme}\n\n---\n\n# LITERATURE-WORKFLOW-PROTOCOL（全文嵌入，保持可读）\n\n${protocol}`,
+      content: `${parsed.content}\n\n---\n\n# README.md（全文嵌入，保持可读）\n\n${readme}\n\n---\n\n# FANGQIU-WORKFLOW-PROTOCOL（全文嵌入，保持可读）\n\n${protocol}`,
     }
   }
 
@@ -91,11 +91,11 @@ export class LiteratureSkillProvider {
     }
     const parsed = parseSkillAsset(raw)
     if (parsed === undefined) {
-      this.ctx.logger?.warn?.(`dsh-literature: bundled skill file ${file} is malformed and was skipped`)
+      this.ctx.logger?.warn?.(`dsh-fangqiu-forge: bundled skill file ${file} is malformed and was skipped`)
       return undefined
     }
     if (!SKILL_NAME.test(parsed.name)) {
-      this.ctx.logger?.warn?.(`dsh-literature: bundled skill file ${file} has invalid skill name "${parsed.name}" and was skipped`)
+      this.ctx.logger?.warn?.(`dsh-fangqiu-forge: bundled skill file ${file} has invalid skill name "${parsed.name}" and was skipped`)
       return undefined
     }
     return parsed

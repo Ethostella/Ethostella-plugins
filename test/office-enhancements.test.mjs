@@ -102,10 +102,10 @@ test('可选版式开关：通用预设可显式加目录/页眉/页脚/页码�
   assert.deepEqual(Object.keys(DOCUMENT_PRESETS), ['general', 'official', 'academic']);
 });
 
-test('literature_document 工具透传版式参数并实际落盘，冻结/回滚校验路径不受影响', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-literature-docx-')); try {
+test('fangqiu_document 工具透传版式参数并实际落盘，冻结/回滚校验路径不受影响', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-fangqiu-docx-')); try {
     const tools = new Map(); registerDocumentTool({ tools: { register(t) { tools.set(t.name, t) } } }, () => mergeSettings({ writing: { generationMode: 'single' } }));
-    const tool = tools.get('literature_document'); assert.ok(tool); const schema = tool.parameters; assert.deepEqual(schema.properties.preset.enum, ['general', 'official', 'academic']);
+    const tool = tools.get('fangqiu_document'); assert.ok(tool); const schema = tool.parameters; assert.deepEqual(schema.properties.preset.enum, ['general', 'official', 'academic']);
     for (const key of ['toc', 'headerText', 'footerText', 'pageNumber', 'abstract', 'keywords']) assert.ok(schema.properties[key], '缺少参数定义 ' + key);
     const out = join(dir, '公文落盘测试.docx');
     const exec = { agent: { session: { cwd: dir }, ctx: { get(key) { return key === 'workingDirectory' ? { get: () => dir } : undefined } } } };

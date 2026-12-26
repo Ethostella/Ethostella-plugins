@@ -90,7 +90,7 @@ test('buildDocxFromMarkdown：完整报告生成合法 OOXML，保留标题/行�
   assert.ok(rels.includes('Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a?x=1&amp;y=2" TargetMode="External"'))
   for (const id of ['Normal', 'Title', 'Heading1', 'Heading6', 'LiteratureBody', 'Quote', 'ListParagraph', 'CodeBlock', 'TableText']) assert.ok(styles.includes('w:styleId="' + id + '"'), '样式 ' + id)
   assert.ok(styles.includes('w:eastAsia="黑体"') && styles.includes('w:eastAsia="宋体"'))
-  assert.ok(core.includes('<dc:title>年度报告</dc:title>') && core.includes('<dc:creator>dsh-literature</dc:creator>'))
+  assert.ok(core.includes('<dc:title>年度报告</dc:title>') && core.includes('<dc:creator>dsh-fangqiu-forge</dc:creator>'))
 })
 
 test('标题前置、XML 特殊字符转义、换行/制表与只允许安全链接', () => {

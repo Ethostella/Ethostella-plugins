@@ -22,19 +22,19 @@ function mount(config = {}) {
   apply(ctx, config)
   return { tools, commands, logs, config, provider: () => factory() }
 }
-const TEST_STORE_DIR = join(tmpdir(), 'dsh-literature-index-' + process.pid + '-' + Date.now());
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
+const TEST_STORE_DIR = join(tmpdir(), 'dsh-fangqiu-index-' + process.pid + '-' + Date.now());
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
 process.on('exit', () => { try { rmSync(TEST_STORE_DIR, { recursive: true, force: true }); } catch {} });
 const sha = buf => createHash('sha256').update(buf).digest('hex')
 function sessionExec(cwd) { return { agent: { session: { cwd }, ctx: { get(name) { return name === 'workingDirectory' ? { get: () => cwd } : undefined } } } } }
 
 test('apply() 注册全部工具、十一个命令与技能提供者，不含旧名', () => {
   const m = mount()
-  assert.deepEqual([...m.tools.keys()].sort(), ['literature_ai_rate', 'literature_data_quality', 'literature_document', 'literature_generation', 'literature_innovation', 'literature_research', 'literature_revision', 'literature_run', 'literature_scoring', 'literature_table'])
+  assert.deepEqual([...m.tools.keys()].sort(), ['fangqiu_ai_rate', 'fangqiu_data_quality', 'fangqiu_document', 'fangqiu_generation', 'fangqiu_innovation', 'fangqiu_research', 'fangqiu_revision', 'fangqiu_run', 'fangqiu_scoring', 'fangqiu_table'])
   assert.deepEqual([...m.commands.keys()], COMMANDS.map(c => c.name))
   assert.equal(m.commands.size, 11)
-  for (const name of m.commands.keys()) { assert.match(name, /^literature(?:-[a-z]+)?$/); assert.ok(!name.includes('shizhi')) }
-  assert.equal(m.provider().name, 'literature')
+  for (const name of m.commands.keys()) { assert.match(name, /^fangqiu(?:-[a-z]+)?$/); assert.ok(!name.includes('shizhi')) }
+  assert.equal(m.provider().name, 'fangqiu')
   assert.equal(typeof m.provider().list, 'function')
   assert.equal(typeof m.provider().get, 'function')
   for (const tool of m.tools.values()) {
@@ -42,27 +42,27 @@ test('apply() 注册全部工具、十一个命令与技能提供者，不含旧
     assert.equal(typeof tool.execute, 'function')
     assert.equal(typeof tool.output.render, 'function')
   }
-  assert.equal(m.tools.get('literature_run').presentCall().title, '文书工作模式')
-  assert.equal(m.tools.get('literature_table').presentCall().kind, 'read')
-  assert.match(m.tools.get('literature_ai_rate').description, /非第三方官方检测/)
-  assert.match(m.tools.get('literature_document').description, /默认 Word 导出工具/)
-  assert.match(m.tools.get('literature_document').description, /不覆盖已有文件/)
-  assert.equal(typeof m.tools.get('literature_document').execute, 'function')
+  assert.equal(m.tools.get('fangqiu_run').presentCall().title, '文书工作模式')
+  assert.equal(m.tools.get('fangqiu_table').presentCall().kind, 'read')
+  assert.match(m.tools.get('fangqiu_ai_rate').description, /非第三方官方检测/)
+  assert.match(m.tools.get('fangqiu_document').description, /默认 Word 导出工具/)
+  assert.match(m.tools.get('fangqiu_document').description, /不覆盖已有文件/)
+  assert.equal(typeof m.tools.get('fangqiu_document').execute, 'function')
 })
 
-test('技能提供者：列出 literature-workflow，内容嵌入 README 与协议，文书模式关闭时停用', async () => {
+test('技能提供者：列出 fangqiu-workflow，内容嵌入 README 与协议，文书模式关闭时停用', async () => {
   const m = mount({ autoDetect: true, autoExecute: true })
   const p = m.provider()
   const list = await p.list({ signal: undefined })
   assert.equal(list.length, 1)
-  assert.equal(list[0].name, 'literature-workflow')
-  assert.equal(list[0].provider, 'literature')
+  assert.equal(list[0].name, 'fangqiu-workflow')
+  assert.equal(list[0].provider, 'fangqiu')
   assert.equal(list[0].source, 'bundled')
   assert.ok(list[0].description.length > 5)
   const got = await p.get(list[0], { signal: undefined })
-  assert.equal(got.name, 'literature-workflow')
+  assert.equal(got.name, 'fangqiu-workflow')
   assert.match(got.content, /# 文书工作|文书工作插件/)
-  assert.match(got.content, /LITERATURE-WORKFLOW-PROTOCOL/)
+  assert.match(got.content, /FANGQIU-WORKFLOW-PROTOCOL/)
   assert.match(got.content, /三轮测试/)
   assert.match(got.content, /非第三方官方检测|非官方/)
   m.config.autoExecute = false
@@ -70,9 +70,9 @@ test('技能提供者：列出 literature-workflow，内容嵌入 README 与协�
   assert.equal(await p.get(list[0], { signal: undefined }), undefined)
 })
 
-test('literature_run：自动识别、临时板块/文体覆盖、设置关闭拦截、帮助与未知模式', async () => {
+test('fangqiu_run：自动识别、临时板块/文体覆盖、设置关闭拦截、帮助与未知模式', async () => {
   const m = mount({ branch: 'ancient', autoDetect: true, autoExecute: true })
-  const run = m.tools.get('literature_run')
+  const run = m.tools.get('fangqiu_run')
   const a = await run.execute({ task: '起草一份关于加强社区治理的通知' })
   assert.equal(a.mode, 'task')
   assert.equal(a.detected, true)
@@ -96,16 +96,16 @@ test('literature_run：自动识别、临时板块/文体覆盖、设置关闭�
   assert.match(after.settings, /古文文体：志书/)
   const c = await run.execute({ task: '把这段话改写一下，降低AI率', mode: 'auto' })
   assert.equal(c.mode, 'ai')
-  assert.match(c.protocol, /literature_ai_rate/)
+  assert.match(c.protocol, /fangqiu_ai_rate/)
   assert.match(c.protocol, /10%/)
   assert.match(c.protocol, /非第三方官方检测|非官方/)
   const t = await run.execute({ task: '整理这个Excel表格', mode: 'auto' })
   assert.equal(t.mode, 'table')
-  assert.match(t.protocol, /literature_table/)
+  assert.match(t.protocol, /fangqiu_table/)
   assert.match(t.protocol, /严禁补造/)
   const help = await run.execute({ task: '', mode: 'help' })
   assert.equal(help.protocol, HELP_TEXT)
-  assert.match(help.protocol, /\/literature-table/)
+  assert.match(help.protocol, /\/fangqiu-table/)
   assert.match(help.protocol, /文书设置/)
   assert.ok(!help.protocol.includes('/shizhi'))
   const unknown = await run.execute({ task: '', mode: 'bogus' })
@@ -122,13 +122,13 @@ test('literature_run：自动识别、临时板块/文体覆盖、设置关闭�
   const closed = await run.execute({ task: '写一篇关于社区治理的通知' })
   assert.equal(closed.mode, 'none')
   assert.match(closed.message, /文书模式已关闭/)
-  const explicit = await run.execute({ task: '执行 /literature 写一则通知' })
+  const explicit = await run.execute({ task: '执行 /fangqiu 写一则通知' })
   assert.equal(explicit.mode, 'task', '显式命令不受自动检测关闭影响')
 })
 
-test('literature_run：选中名家/自定义文风后协议只注入对应风格', async () => {
+test('fangqiu_run：选中名家/自定义文风后协议只注入对应风格', async () => {
   const m = mount({ branch: 'modern', modern: { genre: 'tongxun' }, style: { modernWriterId: 'luxun' }, aiRate: { targetMax: 7 } })
-  const run = m.tools.get('literature_run')
+  const run = m.tools.get('fangqiu_run')
   const res = await run.execute({ task: '写一篇社区志愿者的通讯' })
   assert.equal(res.mode, 'task')
   assert.equal(res.branch, 'modern')
@@ -142,11 +142,11 @@ test('literature_run：选中名家/自定义文风后协议只注入对应风�
   assert.equal(ancient.genre, '人物传记')
 })
 
-test('literature_table 端到端：读取原件不改动，默认整理保真，写出 XLSX/DOCX/CSV/MD 并可回读', async () => {
+test('fangqiu_table 端到端：读取原件不改动，默认整理保真，写出 XLSX/DOCX/CSV/MD 并可回读', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-int-'))
   try {
     const m = mount()
-    const table = m.tools.get('literature_table')
+    const table = m.tools.get('fangqiu_table')
     const exec = sessionExec(tmp)
     const src = ['姓名,部门,备注,编号', ' 张三 ,办公室,,00123', '李四,综合科,,0007', '李四,综合科,,0007', ',,,', '王五,"宣传,文明办","含 ""引号""",10000000000000000001'].join('\r\n') + '\r\n'
     const input = join(tmp, '原始表.csv')
@@ -238,11 +238,11 @@ test('literature_table 端到端：读取原件不改动，默认整理保真，
   } finally { await rm(tmp, { recursive: true, force: true }) }
 })
 
-test('literature_table：多工作表选择、错误路径、非法输出格式与只读失败不产生文件', async () => {
+test('fangqiu_table：多工作表选择、错误路径、非法输出格式与只读失败不产生文件', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-int-err-'))
   try {
     const m = mount()
-    const table = m.tools.get('literature_table')
+    const table = m.tools.get('fangqiu_table')
     const exec = sessionExec(tmp)
     const markdown = '|  sheet甲  |\n|---|\n| A |\n\n| 项目 | 数值 |\n|---|---|\n| 工资 | 5000 |'
     const read2 = await table.execute({ action: 'read', markdown, tableIndex: 2 }, exec)
@@ -279,11 +279,11 @@ test('literature_table：多工作表选择、错误路径、非法输出格式�
   } finally { await rm(tmp, { recursive: true, force: true }) }
 })
 
-test('literature_table：Word 表格提取、多表选择与公式/占位警告透传', async () => {
+test('fangqiu_table：Word 表格提取、多表选择与公式/占位警告透传', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-int-docx-'))
   try {
     const m = mount()
-    const table = m.tools.get('literature_table')
+    const table = m.tools.get('fangqiu_table')
     const exec = sessionExec(tmp)
     const { buildDocxBuffer } = await import('../word-io.js')
     const docx = join(tmp, '多表.docx')
@@ -300,9 +300,9 @@ test('literature_table：Word 表格提取、多表选择与公式/占位警告�
   } finally { await rm(tmp, { recursive: true, force: true }) }
 })
 
-test('literature_ai_rate：评估、默认/指定目标、改写复测、设置开关与 Word 规则接口', async () => {
+test('fangqiu_ai_rate：评估、默认/指定目标、改写复测、设置开关与 Word 规则接口', async () => {
   const m = mount({ aiRate: { showHint: true, targetMax: 10, autoReduceOnRequest: true } })
-  const ai = m.tools.get('literature_ai_rate')
+  const ai = m.tools.get('fangqiu_ai_rate')
   const template = '随着时代的发展，数字化已经成为重要趋势。首先，我们要提高认识。其次，要加强协作。最后，要落实责任。综上所述，这项工作意义重大，我们要高度重视，共同推动。总而言之，只有多维度发力，才能为发展注入新动能。'
   const a = await ai.execute({ text: template })
   assert.equal(a.ok, true)
@@ -356,7 +356,7 @@ test('literature_ai_rate：评估、默认/指定目标、改写复测、设置�
   assert.equal(ai.output.render({}, empty)[0].text, empty.error)
 
   const offReduce = mount({ aiRate: { autoReduceOnRequest: false, showHint: false, targetMax: 12 } })
-  const ai2 = offReduce.tools.get('literature_ai_rate')
+  const ai2 = offReduce.tools.get('fangqiu_ai_rate')
   const denied = await ai2.execute({ action: 'humanize', text: template })
   assert.equal(denied.ok, false)
   assert.match(denied.error, /已关闭/)
@@ -367,40 +367,40 @@ test('literature_ai_rate：评估、默认/指定目标、改写复测、设置�
   assert.equal(cfg.disclaimer, '本地启发式估计，非第三方官方检测')
 })
 
-test('斜杠命令处理器：注入协议并引导代理；/literature-help 只返回帮助', async () => {
+test('斜杠命令处理器：注入协议并引导代理；/fangqiu-help 只返回帮助', async () => {
   const m = mount({ branch: 'modern', modern: { genre: 'shuomingshu' } })
   const events = []
   const agent = { inject: msg => events.push(['inject', msg]), steer: msg => events.push(['steer', msg]) }
-  const help = await m.commands.get('literature-help').handler({ agent, rawInput: '' })
+  const help = await m.commands.get('fangqiu-help').handler({ agent, rawInput: '' })
   assert.equal(help.kind, 'success')
   assert.equal(help.text, HELP_TEXT)
   assert.equal(events.length, 0)
 
-  const withTask = await m.commands.get('literature-table').handler({ agent, rawInput: '把 明细.xlsx 整理成新文件' })
+  const withTask = await m.commands.get('fangqiu-table').handler({ agent, rawInput: '把 明细.xlsx 整理成新文件' })
   assert.equal(withTask.kind, 'success')
   assert.equal(events.length, 2)
   assert.equal(events[0][0], 'inject')
   assert.equal(events[1][0], 'steer')
   const injected = events[0][1]
   assert.equal(injected.role, 'user')
-  assert.equal(injected.source.kind, 'literature')
-  assert.match(injected.content[0].text, /literature_table/)
+  assert.equal(injected.source.kind, 'fangqiu')
+  assert.match(injected.content[0].text, /fangqiu_table/)
   assert.match(events[1][1].content[0].text, /明细\.xlsx/)
   assert.equal(events[1][1].source.kind, 'user')
   assert.match(withTask.text, /table/) 
   assert.equal(withTask.kind, 'success')
 
   events.length = 0
-  const noTask = await m.commands.get('literature-ai').handler({ agent, rawInput: '' })
+  const noTask = await m.commands.get('fangqiu-ai').handler({ agent, rawInput: '' })
   assert.equal(noTask.kind, 'success')
   assert.equal(events.length, 1)
   assert.equal(events[0][0], 'steer')
-  assert.match(events[0][1].content[0].text, /literature_ai_rate/)
-  assert.equal(events[0][1].source.kind, 'literature')
+  assert.match(events[0][1].content[0].text, /fangqiu_ai_rate/)
+  assert.equal(events[0][1].source.kind, 'fangqiu')
 
   events.length = 0
   const broken = { inject() { throw new Error('代理不可用') }, steer() { throw new Error('代理不可用') } }
-  const failed = await m.commands.get('literature').handler({ agent: broken, rawInput: '写一则通知' })
+  const failed = await m.commands.get('fangqiu').handler({ agent: broken, rawInput: '写一则通知' })
   assert.equal(failed.kind, 'error')
   assert.match(failed.text, /无法启动文书流程/)
 })

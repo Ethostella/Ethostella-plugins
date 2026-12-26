@@ -1,4 +1,4 @@
 - insert:
-    - id: literature
-      name: 'dsh-literature'
+    - id: fangqiu
+      name: 'dsh-fangqiu-forge'
       config: {}

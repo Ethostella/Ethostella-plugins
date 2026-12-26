@@ -9,7 +9,7 @@ import { SessionStore, attachSessionPersistence, listSessionHistory, pruneSessio
 import { createWorkspaceState, registerExtendedTools } from '../workspace-tools.js'
 import { mergeSettings } from '../settings.js'
 
-async function withDir(fn) { const dir = await mkdtemp(join(tmpdir(), 'dsh-literature-store-')); try { await fn(dir) } finally { await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }) } }
+async function withDir(fn) { const dir = await mkdtemp(join(tmpdir(), 'dsh-fangqiu-store-')); try { await fn(dir) } finally { await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }) } }
 const fixedNow = () => new Date('2026-03-04T05:06:07.000Z')
 function fullScores(max = { evidence: 30, logic: 25, language: 20, form: 15, completeness: 10 }, quote = '') { const detail = { evidence: '引用原始材料并逐条标注出处', logic: '分论点与论据一一对应', language: '语句连贯，标点使用规范', form: '标题、段落与文体格式规范', completeness: '资料、对象与边界说明齐全' }; return Object.fromEntries(Object.entries(max).map(([key, score]) => [key, { score, evidence: '全文：' + detail[key], ...(quote ? { quote } : {}) }])) }
 const ARGUMENT_MAX = { evidence: 34, logic: 28, language: 16, form: 12, completeness: 10 };
@@ -155,7 +155,7 @@ test('工具层持久化：评分和创新会话通过 execute 写入并返回 p
   const filePath = join(dir, 'tools.json'); const state = createWorkspaceState(fixedNow, { persist: true, filePath });
   const tools = new Map(); const ctx = { tools: { register(t) { tools.set(t.name, t) } } };
   registerExtendedTools(ctx, () => mergeSettings({ writing: { generationMode: 'module' }, innovation: { enabled: true } }), state);
-  const scoring = tools.get('literature_scoring'); assert.ok(scoring, 'literature_scoring 已注册');
+  const scoring = tools.get('fangqiu_scoring'); assert.ok(scoring, 'fangqiu_scoring 已注册');
   const started = await scoring.execute({ action: 'start', title: '工具档', genre: 'shuomingwen' });
   assert.equal(started.ok, true, started.error); assert.equal(started.persistence.saved, true); assert.equal(started.profile, 'expository');
   const scored = await scoring.execute({ action: 'score', sessionId: started.sessionId, title: '工具首评', scores: fullScores(EXPOSITORY_MAX) });
@@ -164,12 +164,12 @@ test('工具层持久化：评分和创新会话通过 execute 写入并返回 p
   assert.equal(persisted.sessions.scoring[0].records.length, 1); assert.equal(persisted.sessions.scoring[0].profile, 'expository');
   const hist = await scoring.execute({ action: 'history', kind: 'scoring' });
   assert.equal(hist.ok, true); assert.equal(hist.sessions.length, 1); assert.equal(hist.counts.scoring, 1); assert.equal(hist.persistence.enabled, true); assert.equal(hist.persistence.source, 'empty', '本次新启动且尚未落盘的实例来源为空');
-  const dq = tools.get('literature_data_quality'); const startedData = await dq.execute({ action: 'start', task: '报表整理' });
+  const dq = tools.get('fangqiu_data_quality'); const startedData = await dq.execute({ action: 'start', task: '报表整理' });
   assert.equal(startedData.ok, true, startedData.error); assert.equal(startedData.persistence.saved, true);
   const raw = JSON.parse(await readFile(filePath, 'utf8')); assert.equal(raw.sessions.data.length, 1);
   const reloaded = createWorkspaceState(fixedNow, { persist: true, filePath });
   assert.equal(reloaded.scoring.stats(started.sessionId).latestTotal, 100); assert.equal(reloaded.data.sessions.size, 1);
   const tools2 = new Map(); registerExtendedTools({ tools: { register(t) { tools2.set(t.name, t) } } }, () => mergeSettings({}), reloaded);
-  const h2 = await tools2.get('literature_scoring').execute({ action: 'history' });
+  const h2 = await tools2.get('fangqiu_scoring').execute({ action: 'history' });
   assert.equal(h2.persistence.source, 'restored'); assert.equal(h2.counts.scoring, 1); assert.equal(h2.counts.data, 1);
 }))

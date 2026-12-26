@@ -9,8 +9,8 @@ import { apply, HELP_TEXT } from '../index.js'
 import { readZip } from '../zip.js'
 import { readTableFile } from '../table-io.js'
 
-const TEST_STORE_DIR = join(tmpdir(), 'dsh-literature-defaults-' + process.pid + '-' + Date.now());
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
+const TEST_STORE_DIR = join(tmpdir(), 'dsh-fangqiu-defaults-' + process.pid + '-' + Date.now());
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
 process.on('exit', () => { try { rmSync(TEST_STORE_DIR, { recursive: true, force: true }); } catch {} });
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 
@@ -39,11 +39,11 @@ async function docXml(path) {
   return entry.toString('utf8');
 }
 
-test('literature_table：本地输入默认导出 Excel，同名避让，读取与转换不改原件', async () => {
+test('fangqiu_table：本地输入默认导出 Excel，同名避让，读取与转换不改原件', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-default-table-'));
   try {
     const m = mount();
-    const table = m.tools.get('literature_table');
+    const table = m.tools.get('fangqiu_table');
     const exec = sessionExec(tmp);
     const input = join(tmp, '原始数据.csv');
     const raw = '姓名,部门,编号\n 张三 ,办公室,00123\n李四,综合科,0007\n,, \n王五,宣传科,10000000000000000001\n';
@@ -93,11 +93,11 @@ test('literature_table：本地输入默认导出 Excel，同名避让，读取�
   } finally { await rm(tmp, { recursive: true, force: true }); }
 });
 
-test('literature_table：粘贴表格默认写到会话 output；相对路径基于会话目录', async () => {
+test('fangqiu_table：粘贴表格默认写到会话 output；相对路径基于会话目录', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-pasted-'));
   try {
     const m = mount();
-    const table = m.tools.get('literature_table');
+    const table = m.tools.get('fangqiu_table');
     const exec = sessionExec(tmp);
     const md = ['| 姓名 | 备注 |', '| --- | --- |', '| 张三 | 先进 |', '| 李四 |  |'].join('\n');
     const read = await table.execute({ action: 'read', markdown: md }, exec);
@@ -135,11 +135,11 @@ test('literature_table：粘贴表格默认写到会话 output；相对路径基
   } finally { await rm(tmp, { recursive: true, force: true }); }
 });
 
-test('literature_document：默认导出 Word 到会话 output，同名自动编号且旧稿不变', async () => {
+test('fangqiu_document：默认导出 Word 到会话 output，同名自动编号且旧稿不变', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-default-doc-'));
   try {
     const m = mount();
-    const doc = m.tools.get('literature_document');
+    const doc = m.tools.get('fangqiu_document');
     const exec = sessionExec(tmp);
     const body = ['# 社区治理调研报告', '', '## 一、基本情况', '', '本报告依据**已核实**材料撰写。', '', '| 项目 | 数量 |', '| --- | --- |', '| 社区 | 3 |'].join('\n');
     const a = await doc.execute({ content: body }, exec);
@@ -203,11 +203,11 @@ test('literature_document：默认导出 Word 到会话 output，同名自动编
   } finally { await rm(tmp, { recursive: true, force: true }); }
 });
 
-test('literature_document：显式 outputPath 冲突保护，仅在确认后备份覆盖；非法请求不写文件', async () => {
+test('fangqiu_document：显式 outputPath 冲突保护，仅在确认后备份覆盖；非法请求不写文件', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-explicit-doc-'));
   try {
     const m = mount();
-    const doc = m.tools.get('literature_document');
+    const doc = m.tools.get('fangqiu_document');
     const exec = sessionExec(tmp);
     const explicit = join(tmp, '交付', '定稿.docx');
     const first = await doc.execute({ content: '第一版正文。', outputPath: '交付/定稿.docx' }, exec);
@@ -253,13 +253,13 @@ test('literature_document：显式 outputPath 冲突保护，仅在确认后备�
 
 test('默认输出约定注入协议、帮助与工具描述：用户显式指定优先', async () => {
   const m = mount({ autoDetect: true, autoExecute: true });
-  const run = m.tools.get('literature_run');
+  const run = m.tools.get('fangqiu_run');
   const task = await run.execute({ task: '写一篇关于社区治理的通知' });
   assert.equal(task.mode, 'task');
-  for (const phrase of ['literature_document', '默认', 'Word', 'Excel', '用户明确指定', '不调用 Word 导出']) assert.ok(task.protocol.includes(phrase), 'task protocol 包含 ' + phrase);
+  for (const phrase of ['fangqiu_document', '默认', 'Word', 'Excel', '用户明确指定', '不调用 Word 导出']) assert.ok(task.protocol.includes(phrase), 'task protocol 包含 ' + phrase);
   const report = await run.execute({ task: '生成本轮撰写报告', mode: 'report' });
   assert.equal(report.mode, 'report');
-  assert.ok(report.protocol.includes('literature_document'));
+  assert.ok(report.protocol.includes('fangqiu_document'));
   assert.ok(report.protocol.includes('Word'));
   assert.ok(report.protocol.includes('output/'));
   const table = await run.execute({ task: '整理表格', mode: 'table' });
@@ -267,10 +267,10 @@ test('默认输出约定注入协议、帮助与工具描述：用户显式指�
   assert.ok(table.protocol.includes('Excel'));
   assert.ok(table.protocol.includes('outputPath'));
   assert.ok(table.protocol.includes('-2/-3'));
-  for (const phrase of ['默认输出格式', 'literature_document', 'Excel', 'Word']) assert.ok(HELP_TEXT.includes(phrase), 'HELP_TEXT 包含 ' + phrase);
-  const doc = m.tools.get('literature_document');
+  for (const phrase of ['默认输出格式', 'fangqiu_document', 'Excel', 'Word']) assert.ok(HELP_TEXT.includes(phrase), 'HELP_TEXT 包含 ' + phrase);
+  const doc = m.tools.get('fangqiu_document');
   assert.ok(doc.description.includes('Word'));
   assert.ok(doc.description.includes('不覆盖已有文件') || doc.parameters.description.includes('默认'));
-  assert.ok(m.tools.get('literature_table').description.includes('Excel'));
-  assert.ok(m.tools.get('literature_table').description.includes('默认'));
+  assert.ok(m.tools.get('fangqiu_table').description.includes('Excel'));
+  assert.ok(m.tools.get('fangqiu_table').description.includes('默认'));
 });

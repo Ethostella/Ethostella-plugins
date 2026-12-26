@@ -46,11 +46,11 @@ const data = {
 }
 
 const template = await readFile(join(ROOT, 'scripts', 'client-app.js'), 'utf8')
-const marker = 'const DATA = __LITERATURE_DATA__'
+const marker = 'const DATA = __FANGQIU_DATA__'
 if (!template.includes(marker)) throw new Error('client-app.js 中缺少数据占位符')
 const json = JSON.stringify(data)
 const output = template.replace(marker, 'const DATA = ' + json)
-if (output.includes('__LITERATURE_DATA__')) throw new Error('构建结果仍有未替换的数据占位符')
+if (output.includes('__FANGQIU_DATA__')) throw new Error('构建结果仍有未替换的数据占位符')
 const banner = '/* 自动生成：由 scripts/build-client.mjs 从 scripts/client-app.js 构建，请勿直接手改本文件。 */\n'
 await writeFile(join(ROOT, 'client.js'), banner + output, 'utf8')
 const counts = { version: data.packageVersion, categories: data.categories.length, genres: data.genres.length, writers: data.writers.length, bytes: Buffer.byteLength(output, 'utf8') }

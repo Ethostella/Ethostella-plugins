@@ -2,6 +2,18 @@
 
 本项目遵循“主版本号．次版本号．修订号”的版本约定。日期为本地日期。
 
+## 0.6.0 — 2026-12-26
+
+### 更名为方遒工坊（dsh-fangqiu-forge），独立成库
+
+- **命名由来与开源初衷**：最初未公开版本为 `dsh-wenshu`，后为体现功能改为 `dsh-literature`；因重名程度较高，且正巧在毛主席 133 周年诞辰当天发布，借用《沁园春·长沙》“书生意气，挥斥方遒”取“方遒”为名，加 `forge` 尾缀说明功能。最初是因为父亲需要一个专门做文职工作的辅助工具而开发；功能、模块与逻辑越做越多，也受身边一部分开发者开源精神影响，尽管仍有不便利和潜在不足，仍决定开源，愿带来便利，也欢迎批评指正。README 新增“开发原因”“起名由来”，致谢保留原感谢，并再次感谢命名过程中提供灵感的 Sleeping-EN、晟汐（Sleeping-EN 的 ds）与 Ethos（我的 ds）。此段动机与命名说明据作者本人陈述整理，不声称外部可核实。
+- **新身份**：npm `name=dsh-fangqiu-forge`、版本 `0.6.0`、界面名“方遒工坊 / Fangqiu Forge”；仓库/主页/Issue 指向独立仓库 `https://github.com/Ethostella/dsh-fangqiu-forge`（不再含 `directory` 子目录）。旧 npm `dsh-literature` 0.5.2 及更早归档不可变，不重发；旧包不自动升级到新包名。MIT 许可、作者 Ethostella 与 `engines.dsh` rc.5 基线不变。
+- **工具、命令、技能与设置入口统一 `fangqiu`**：十工具从 `literature_*` 改为 `fangqiu_run/table/document/ai_rate/scoring/innovation/data_quality/generation/revision/research`；十一条命令改为 `/fangqiu*`；技能目录与名称为 `fangqiu-workflow`，提供者 `fangqiu`，协议标题 `FANGQIU-WORKFLOW-PROTOCOL`；`cordis.patch.yml` 插件 id 改为 `fangqiu`，name 为 `dsh-fangqiu-forge`；客户端模块 id、`configForms.get('fangqiu')`、侧栏/主区域/输入框/主界面插槽 id 与数据属性改为 `fangqiu` 命名，模板占位符改为 `__FANGQIU_DATA__`，客户端构建脚本同步并重建 `client.js`。显式命令、自动检测、错误前缀与帮助文本同步。
+- **旧会话只读兼容、新写入不丢数据**：默认位置由 `$DSH_HOME/dsh-literature/sessions.json` 改为 `$DSH_HOME/dsh-fangqiu-forge/sessions.json`，覆盖环境变量改为 `DSH_FANGQIU_SESSIONS_FILE`。未显式覆盖路径、新文件不存在且旧文件存在时，首次加载旧会话并在持久化回执/加载信息标记 `migratedFrom`；后续保存原子写入新路径，**不删除、不改写旧文件**。显式指定新 env/路径时只使用指定位置，不暗读旧文件；新路径已有文件则优先新路径。三类会话都随持久化恢复。可能存在旧明文文件，迁移不会自动清除，需用户自行处理。
+- **明确保留的业务名和历史名**：`modern.literature` 文学写作专项设置、`LITERATURE_*` / `DATA.literature*` 业务数据键、评分档位 `literature`（文学写作）、OOXML 样式 `LiteratureBody` 是业务领域或版式名，不误替换。AI 率引擎标识改为 `dsh-fangqiu-local-heuristic-v1`。历史发布报告、旧版本日志与历史 npm 归档保留旧名并说明是当时称谓；当前 docs、README、locale、技能说明与测试更新到新名和 0.6.0。本机物理目录可沿用具历史名的 `dsh-literature-0.3.0` 以保持旧 `link:`，不等于软件包名。
+- **不兼容与操作**：外部集成须改用新工具名、新命令、新技能名与新表单 ID，不保留旧别名；升级后需重载插件或重启 DSH，旧缓存进程可能仍响应旧工具。新 npm 包首次发布、GitHub 独立仓库与扁平化迁移状态、最终测试/哈希/归档核验以本次发布的回执与提交为准。
+- **发布前自动验证**：最终本地源码在 Node `v24.22.3` 与临时 Node `v22.24.0` 下均为 **123/123 通过，0 失败**（新增 4 项迁移/身份/说明回归）；`client.js` 连续两次重建哈希一致，磁盘 210676 bytes、SHA-256 `6954ca38103d0e67ad019bcab07f3ce0ebb0c3fd4d272af0a9caeab3180da0b5`；官方 npm registry 依赖审计 0 已知漏洞；`npm pack --dry-run --json --ignore-scripts` 候选 85 文件、归档 510134 bytes。旧会话只读迁移与边界、说明和构建口径见[0.6.0 改名迁移与发布前验证记录](reports/2026-12-26-fangqiu-rename-verification-0.6.0.md)。**本版未做真实 DSH 重载、Office/WPS 实开或第三方盲评**；发布后回执另记。
+
 ## 0.5.2 — 2026-12-26
 
 ### DSH 0.3.0-rc.5 适配与兼容基线调整

@@ -14,7 +14,7 @@ export class TaskRuntime {
     this.runs.set(id, record)
     return record
   }
-  get(runId) { const r = this.runs.get(runId); if (!r) throw new Error('运行快照不存在或已过期：请使用本次 literature_run 返回的 runId；不要用其他线的 runId。'); return r }
+  get(runId) { const r = this.runs.get(runId); if (!r) throw new Error('运行快照不存在或已过期：请使用本次 fangqiu_run 返回的 runId；不要用其他线的 runId。'); return r }
   view(record) { return { runId: record.runId, createdAt: record.createdAt, mode: record.kind, task: record.task, settingsHash: record.settingsHash, schemaVersion: record.schemaVersion, frozen: true, settings: clone(record.settings) } }
   snapshotText(record) { return ['【并线设置快照 ' + record.runId + '】', '以下为本任务启动时冻结的全部设置快照（hash ' + record.settingsHash + '，schema v' + record.schemaVersion + '；运行中其他任务修改设置不影响本快照）：', record.settingsText].join('\n') }
 }
@@ -45,7 +45,7 @@ export class ModuleManager {
     this.sessions.set(id, s)
     return this.view(s)
   }
-  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('模块生成会话不存在或已过期：请在设置选择“按逻辑模块生成”，通过 literature_run 或 literature_generation action=start 开启。'); return s }
+  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('模块生成会话不存在或已过期：请在设置选择“按逻辑模块生成”，通过 fangqiu_run 或 fangqiu_generation action=start 开启。'); return s }
   view(s) { return { sessionId: s.id, phase: s.phase, title: s.title, currentIndex: s.currentIndex, modules: s.modules.map((m, i) => ({ index: i + 1, title: m.title, brief: m.brief, status: m.status, feedback: m.feedback || '', wordCount: m.wordCount || 0, content: m.content || '' })), approvedCount: s.modules.filter(m => m.status === 'approved').length, total: s.modules.length, readyToIntegrate: s.phase === 'ready_to_integrate' } }
   plan(id, modules) {
     const s = this.get(id)
@@ -110,6 +110,6 @@ export class ModuleManager {
     const finalMarkdown = lines.join('\n').replace(/\s+$/, '') + '\n'
     s.finalMarkdown = finalMarkdown
     s.phase = 'integrated'; s.revision++
-    return { ...this.view(s), finalMarkdown, wordCount: countWords(finalMarkdown).count, message: '已按用户批准的模块与顺序整合全文（保留各模块已审内容，补上标题层级）。请导出 Word（literature_document，传 moduleSessionId）并按用户要求附修改对照/AI率；对话中说明整合稿字数与任何警告。' }
+    return { ...this.view(s), finalMarkdown, wordCount: countWords(finalMarkdown).count, message: '已按用户批准的模块与顺序整合全文（保留各模块已审内容，补上标题层级）。请导出 Word（fangqiu_document，传 moduleSessionId）并按用户要求附修改对照/AI率；对话中说明整合稿字数与任何警告。' }
   }
 }

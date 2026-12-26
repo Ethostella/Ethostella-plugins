@@ -16,8 +16,8 @@ import { buildXlsxBuffer } from '../excel-io.js'
 import { readTableFile } from '../table-io.js'
 import { readZip } from '../zip.js'
 
-const TEST_STORE_DIR = join(tmpdir(), 'dsh-literature-features-' + process.pid + '-' + Date.now());
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
+const TEST_STORE_DIR = join(tmpdir(), 'dsh-fangqiu-features-' + process.pid + '-' + Date.now());
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
 process.on('exit', () => { try { rmSync(TEST_STORE_DIR, { recursive: true, force: true }); } catch {} });
 function mount(config = {}) {
   const tools = new Map(), commands = new Map()
@@ -133,16 +133,16 @@ test('按逻辑模块生成：逐模块提交审阅、修改重提、全部批�
   assert.throws(() => mm.integrate(sid), /批准|ready|审阅/)
   mm.submit(sid, { content: '第二模块建议。' }); const second = mm.review(sid, { decision: 'approve' }); assert.equal(second.phase, 'ready_to_integrate'); assert.equal(second.currentIndex, null)
   const integrated = mm.integrate(sid); assert.equal(integrated.phase, 'integrated'); assert.match(integrated.finalMarkdown, /第一模块按反馈修订。[\s\S]*第二模块建议。/); assert.equal(integrated.finalMarkdown.indexOf('修订'), integrated.finalMarkdown.indexOf('修订'))
-  const m = mount({ writing: { generationMode: 'module', targetWords: 100, tolerancePercent: 10 } }); const run = await m.tool('literature_run').execute({ task: '请写一篇社区治理调研报告', mode: 'task' }); assert.equal(run.mode, 'task')
-  const gen = m.tool('literature_generation'); const runId = run.runId
+  const m = mount({ writing: { generationMode: 'module', targetWords: 100, tolerancePercent: 10 } }); const run = await m.tool('fangqiu_run').execute({ task: '请写一篇社区治理调研报告', mode: 'task' }); assert.equal(run.mode, 'task')
+  const gen = m.tool('fangqiu_generation'); const runId = run.runId
   const g = await gen.execute({ action: 'start', runId, task: run.protocol.length > 0 ? '社区治理' : '' }); assert.equal(g.ok, true, g.error); const gid = g.sessionId
   assert.equal((await gen.execute({ action: 'submit', sessionId: gid, runId, content: '未登记计划就写' })).ok, false)
   assert.equal((await gen.execute({ action: 'plan', sessionId: gid, runId, modules: [{ title: '一', brief: 'a' }, { title: '二', brief: 'b' }] })).ok, true)
   const s1 = await gen.execute({ action: 'submit', sessionId: gid, runId, content: '第一块正文内容。' }); assert.equal(s1.ok, true, s1.error); assert.equal(s1.wordCountCheck.limited, true); assert.equal(s1.wordCountCheck.withinRange, false); assert.ok(s1.wordCountCheck.count < s1.wordCountCheck.minWords)
-  const doc = m.tool('literature_document'); const tmp = await mkdtemp(join(tmpdir(), 'lit-module-test-')); const exec = sessionExec(tmp);
+  const doc = m.tool('fangqiu_document'); const tmp = await mkdtemp(join(tmpdir(), 'lit-module-test-')); const exec = sessionExec(tmp);
   try {
     const early = await doc.execute({ content: '第一块正文内容。', moduleSessionId: gid, runId, outputDir: '交付' }, exec); assert.equal(early.ok, false); assert.match(early.error, /尚未|未经|integrate/)
-    const wrongRun = await m.tool('literature_run').execute({ task: '另一线写通知', mode: 'task' }); assert.notEqual(wrongRun.runId, runId)
+    const wrongRun = await m.tool('fangqiu_run').execute({ task: '另一线写通知', mode: 'task' }); assert.notEqual(wrongRun.runId, runId)
     const cross = await gen.execute({ action: 'status', sessionId: gid, runId: wrongRun.runId }); assert.equal(cross.ok, false); assert.match(cross.error, /不属于本轮|跨任务/)
     assert.equal((await gen.execute({ action: 'review', sessionId: gid, runId, decision: 'approve' })).ok, true)
     assert.equal((await gen.execute({ action: 'submit', sessionId: gid, runId, content: '第二块正文内容。' })).ok, true)
@@ -164,24 +164,24 @@ test('信息与数据整理评分：四类各10项、证据/扣分/不适用、8
   const noReasonNa = dataItems(10); noReasonNa[4] = { seq: 5, score: null, applicable: false }; assert.equal(scoreDataTask('report', noReasonNa).ok, false)
   const allNa = dataItems(10).map((_, i) => ({ seq: i + 1, score: null, applicable: false, deduction_reason: '不适用：无' })); assert.equal(scoreDataTask('report', allNa).ok, false)
   assert.equal(scoreDataTask('不支持', dataItems(10)).ok, false)
-  const m = mount({ infoData: { passScore: 80, maxAttempts: 9 } }); const run = await m.tool('literature_run').execute({ task: '请帮我整理报表数据', mode: 'auto' }); assert.equal(run.mode, 'data'); assert.match(run.protocol, /合格线 80 分，最多 3 次评分/); assert.match(run.protocol, /查询需求明确|查询统计表/)
-  const t = m.tool('literature_data_quality'); const st = await t.execute({ action: 'start', runId: run.runId }); assert.equal(st.ok, true); assert.equal(st.maxAttempts, 3); assert.equal(st.passScore, 80); const sid = st.sessionId
+  const m = mount({ infoData: { passScore: 80, maxAttempts: 9 } }); const run = await m.tool('fangqiu_run').execute({ task: '请帮我整理报表数据', mode: 'auto' }); assert.equal(run.mode, 'data'); assert.match(run.protocol, /合格线 80 分，最多 3 次评分/); assert.match(run.protocol, /查询需求明确|查询统计表/)
+  const t = m.tool('fangqiu_data_quality'); const st = await t.execute({ action: 'start', runId: run.runId }); assert.equal(st.ok, true); assert.equal(st.maxAttempts, 3); assert.equal(st.passScore, 80); const sid = st.sessionId
   const invalid = await t.execute({ action: 'score', runId: run.runId, sessionId: sid, results: [{ dataType: 'report', scores: [{ seq: 1, score: 7, deduction_reason: '缺项' }] }] }); assert.equal(invalid.ok, false); assert.equal(invalid.attemptConsumed, false); assert.equal(invalid.attemptsUsed, 0)
   const first = await t.execute({ action: 'score', runId: run.runId, sessionId: sid, results: results('report', 7) }); assert.equal(first.attemptConsumed, true); assert.equal(first.current.averageScore, 70); assert.equal(first.nextAction, 'rerun_failed_parts'); assert.equal(first.attemptsUsed, 1)
   const second = await t.execute({ action: 'score', runId: run.runId, sessionId: sid, results: results('report', 9) }); assert.equal(second.current.averageScore, 90); assert.equal(second.nextAction, 'continue_delivery'); assert.equal(second.attemptsUsed, 2)
-  const m2 = mount(); const run2 = await m2.tool('literature_run').execute({ task: '会议纪要整理', mode: 'data' }); const t2 = m2.tool('literature_data_quality'); const s2 = (await t2.execute({ action: 'start', runId: run2.runId })).sessionId
+  const m2 = mount(); const run2 = await m2.tool('fangqiu_run').execute({ task: '会议纪要整理', mode: 'data' }); const t2 = m2.tool('fangqiu_data_quality'); const s2 = (await t2.execute({ action: 'start', runId: run2.runId })).sessionId
   const cross = await t2.execute({ action: 'status', runId: run.runId, sessionId: s2 }); assert.equal(cross.ok, false)
   for (let i = 0; i < 3; i++) { const r = await t2.execute({ action: 'score', runId: run2.runId, sessionId: s2, results: results('minutes', 7) }); assert.equal(r.ok, true, r.error); assert.equal(r.attemptsUsed, i + 1); if (i < 2) assert.equal(r.nextAction, 'rerun_failed_parts'); else { assert.equal(r.nextAction, 'report_below_target'); assert.equal(r.state, 'exhausted'); assert.equal(r.exhausted, true) } }
   const fourth = await t2.execute({ action: 'score', runId: run2.runId, sessionId: s2, results: results('minutes', 7) }); assert.equal(fourth.ok, false); assert.match(fourth.error, /用完|3 次/)
-  const multi = mount(); const rMany = await multi.tool('literature_run').execute({ task: '报表整理', mode: 'data' }); const tm = multi.tool('literature_data_quality'); const sm = (await tm.execute({ action: 'start', runId: rMany.runId })).sessionId
+  const multi = mount(); const rMany = await multi.tool('fangqiu_run').execute({ task: '报表整理', mode: 'data' }); const tm = multi.tool('fangqiu_data_quality'); const sm = (await tm.execute({ action: 'start', runId: rMany.runId })).sessionId
   const mm = await tm.execute({ action: 'score', runId: rMany.runId, sessionId: sm, results: [{ dataType: 'query', scores: dataItems(10) }, { dataType: 'report', scores: dataItems(7) }] }); assert.equal(mm.ok, true); assert.equal(mm.current.evaluations.length, 2); assert.equal(mm.current.averagePassed, false); assert.equal(mm.current.averageScore, 85); assert.equal(mm.nextAction, 'rerun_failed_parts')
 })
 
 test('角度创新端到端：显式入口临时启用、风险声明、候选→选定→回滚红灯禁出→绿灯finalize→导出含非正文附录，篡改/跨线拒绝', async () => {
   const m = mount({ innovation: { enabled: false } }); const tmp = await mkdtemp(join(tmpdir(), 'lit-innovation-test-')); const exec = sessionExec(tmp);
   try {
-    const run = await m.tool('literature_run').execute({ task: '围绕社区治理写一篇通知，使用角度创新模式', mode: 'auto' }); assert.equal(run.mode, 'innovation'); assert.equal(run.innovationTemporaryEnable, true); assert.equal(run.riskNotice, INNOVATION_RISK_NOTICE); assert.match(run.riskNotice, /可能偏离主题|可能偏离原主题/); assert.match(run.riskNotice, /风险.*自行承担/); assert.match(run.protocol, /主题相关性/); assert.match(run.protocol, /18指标|18 指标|18项|18 项/); assert.match(run.protocol, /降AI率要求条例/); assert.equal(m.tools.get('literature_innovation').name, 'literature_innovation')
-    const it = m.tool('literature_innovation'); const runId = run.runId
+    const run = await m.tool('fangqiu_run').execute({ task: '围绕社区治理写一篇通知，使用角度创新模式', mode: 'auto' }); assert.equal(run.mode, 'innovation'); assert.equal(run.innovationTemporaryEnable, true); assert.equal(run.riskNotice, INNOVATION_RISK_NOTICE); assert.match(run.riskNotice, /可能偏离主题|可能偏离原主题/); assert.match(run.riskNotice, /风险.*自行承担/); assert.match(run.protocol, /主题相关性/); assert.match(run.protocol, /18指标|18 指标|18项|18 项/); assert.match(run.protocol, /降AI率要求条例/); assert.equal(m.tools.get('fangqiu_innovation').name, 'fangqiu_innovation')
+    const it = m.tool('fangqiu_innovation'); const runId = run.runId
     const started = await it.execute({ action: 'start', runId, task: '社区治理通知' }); assert.equal(started.ok, true, started.error); const sid = started.sessionId; assert.equal(started.riskNotice, INNOVATION_RISK_NOTICE); assert.ok(started.taskCard.length > 50)
     const bads = [candidate({ scores: { topic: 3, audience: 3, purpose: 3, genre: 3, evidence: 3, compliance: 3, innovation: 3 } }), candidate({ scores: { topic: 3, audience: 3, purpose: 3, genre: 3, evidence: 3, compliance: 3, innovation: 3 } }), candidate({ scores: { topic: 3, audience: 3, purpose: 3, genre: 3, evidence: 3, compliance: 3, innovation: 3 } })]
     assert.equal((await it.execute({ action: 'submit_round', runId, sessionId: sid, candidates: bads })).state, 'collecting')
@@ -191,20 +191,20 @@ test('角度创新端到端：显式入口临时启用、风险声明、候选�
     const draft = '各社区要坚持以人民为中心，完善协同机制，把服务做实做细。\n\n请对照会议记录核验具体数据。'
     const redRb = await it.execute({ action: 'rollback', runId, sessionId: sid, profile: 'standard', scores: evidenceScores(3) }); assert.equal(redRb.ok, true, redRb.error); assert.equal(redRb.verdict, 'red'); assert.equal(redRb.nextAction, 'revise_then_rescore')
     const blocked = await it.execute({ action: 'finalize', runId, sessionId: sid, finalText: draft }); assert.equal(blocked.ok, false); assert.match(blocked.error, /红灯|回滚|修订/)
-    const doc = m.tool('literature_document'); const early = await doc.execute({ title: '社区治理通知', content: draft, runId, innovationSessionId: sid, outputDir: '交付' }, exec); assert.equal(early.ok, false); assert.match(early.error, /finalize|最终交付|回滚/)
+    const doc = m.tool('fangqiu_document'); const early = await doc.execute({ title: '社区治理通知', content: draft, runId, innovationSessionId: sid, outputDir: '交付' }, exec); assert.equal(early.ok, false); assert.match(early.error, /finalize|最终交付|回滚/)
     const greenRb = await it.execute({ action: 'rollback', runId, sessionId: sid, profile: 'standard', scores: evidenceScores(5) }); assert.equal(greenRb.ok, true, greenRb.error); assert.equal(greenRb.verdict, 'green'); assert.equal(greenRb.nextAction, 'proceed_to_finalize')
     const fin = await it.execute({ action: 'finalize', runId, sessionId: sid, finalText: draft }); assert.equal(fin.ok, true, fin.error); assert.equal(fin.verdict, 'green'); assert.match(fin.appendix, /质量与风险说明（非正文）/); assert.match(fin.appendix, /最后一次回滚评分/); assert.match(fin.appendix, /非第三方官方检测|非官方/); assert.match(fin.finalMarkdown, /^〔?各社区|^各社区/); assert.ok(fin.ai.score >= 0 && fin.ai.score <= 100); assert.equal(fin.finalMarkdown.includes('质量与风险说明（非正文）'), true)
     const tampered = await doc.execute({ title: '社区治理通知', content: draft, runId, innovationSessionId: sid, outputDir: '交付' }, exec); assert.equal(tampered.ok, false); assert.match(tampered.error, /finalMarkdown|一致/)
     const cross = await doc.execute({ title: '社区治理通知', content: fin.finalMarkdown, runId, innovationSessionId: 'nonexistent', outputDir: '交付' }, exec); assert.equal(cross.ok, false)
     const ok = await doc.execute({ title: '社区治理通知', content: fin.finalMarkdown, runId, innovationSessionId: sid, outputDir: '交付' }, exec); assert.equal(ok.ok, true, ok.error); assert.equal(ok.output.format, 'docx'); assert.equal(ok.compatibility.status, 'pass'); assert.equal(ok.innovation.verdict, 'green'); const xml = (await readZip(await readFile(ok.output.path))).get('word/document.xml').toString('utf8'); assert.match(xml, /质量与风险说明/); assert.match(xml, /最后一次回滚评分/)
-    const other = await m.tool('literature_run').execute({ task: '另一条线的通知', mode: 'task' }); assert.notEqual(other.runId, runId); const mix = await it.execute({ action: 'status', runId: other.runId, sessionId: sid }); assert.equal(mix.ok, false); assert.match(mix.error, /不属于本轮|跨任务/)
+    const other = await m.tool('fangqiu_run').execute({ task: '另一条线的通知', mode: 'task' }); assert.notEqual(other.runId, runId); const mix = await it.execute({ action: 'status', runId: other.runId, sessionId: sid }); assert.equal(mix.ok, false); assert.match(mix.error, /不属于本轮|跨任务/)
     assert.equal(m.config.innovation?.enabled ?? false, false, '显式模式只在本轮临时启用，不写回配置')
   } finally { await rm(tmp, { recursive: true, force: true }) }
 })
 
 test('文稿修改对照 Excel：默认xlsx、六表、完整前后全文、换行+行高、节级/句级改动、避让与覆盖备份', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-revision-test-')); try {
-    const m = mount(); const t = m.tool('literature_revision'); const exec = sessionExec(tmp)
+    const m = mount(); const t = m.tool('fangqiu_revision'); const exec = sessionExec(tmp)
     const before = '第一段旧内容，保持事实不变。\n\n第二段将删除。\n\n第三段保持不变。'
     const after = '第一段旧内容，保持事实不变。\n\n第二段新增说明，并补充一句。\n\n第三段保持不变。'
     const first = await t.execute({ beforeText: before, afterText: after, title: '社区通知', outputDir: '交付', notes: [{ before: '第二段将删除。', after: '第二段新增说明，并补充一句。', comment: '按用户要求改写', risk: '请核对新增事实', level: 'paragraph' }] }, exec); assert.equal(first.ok, true, first.error); assert.equal(first.output.format, 'xlsx'); assert.equal(first.output.defaulted, true); assert.equal(first.output.overwritten, false); assert.equal(first.title, '社区通知'); assert.deepEqual(first.sheets, ['修订对照', '段级对照', '句级对照', '修改前全文', '修改后全文', '修订摘要']); assert.ok(first.stats.changedParagraphs >= 1); assert.ok(first.stats.changedSentences >= 1); assert.equal(first.compatibility.status, 'pass'); assert.equal(first.compatibility.actualOfficeOpened, false)
@@ -221,7 +221,7 @@ test('文稿修改对照 Excel：默认xlsx、六表、完整前后全文、换�
 
 test('调研预检与规则导出：不假装OCR/转写、文件大小/缺失/未知预检、默认导出Word含真实段落与静态兼容性', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-research-test-')); try {
-    const m = mount(); const t = m.tool('literature_research'); const exec = sessionExec(tmp)
+    const m = mount(); const t = m.tool('fangqiu_research'); const exec = sessionExec(tmp)
     const cap = await t.execute({ action: 'capabilities' }); assert.equal(cap.ok, true); for (const word of ['OCR', '录音转写', '多文件批读', '10 MB', '30 MB', '人工复核']) assert.ok(cap.markdown.includes(word), '能力说明应含 ' + word); assert.match(cap.markdown, /不内置 OCR|不内置 ASR|尚未|未接入|不表示本机已经安装/)
     const img = join(tmp, '扫描件.png'); await writeFile(img, 'not-real-pixels但仅预检'); const audio = join(tmp, '访谈录音.mp3'); await writeFile(audio, 'abc'); const unknown = join(tmp, '旧稿.xyz'); await writeFile(unknown, 'abc')
     const pre = await t.execute({ action: 'inspect_files', files: ['扫描件.png', '访谈录音.mp3', '旧稿.xyz', '不存在.docx'] }, exec); assert.equal(pre.ok, true, pre.error); assert.deepEqual(pre.files.map(x => x.status), ['preflight_ok', 'preflight_ok', 'unsupported', 'rejected']); assert.equal(pre.files[0].kind, 'image'); assert.match(pre.files[0].message, /仅预检|未自动识别/); assert.match(pre.files[1].message, /未转写/); assert.match(pre.message, /未执行 OCR/)
@@ -233,10 +233,10 @@ test('调研预检与规则导出：不假装OCR/转写、文件大小/缺失/�
 
 test('模式路由与协议：数据/调研/创新意图、自动检测数据开关、每轮冻结runId、场景对象注入、默认Word/Excel', async () => {
   const m = mount({ infoData: { enabled: false }, writing: { targetWords: 500, tolerancePercent: 10, generationMode: 'module' }, context: { useScene: 'meeting', audience: 'custom', customAudienceType: '', customAudienceFocus: '' } })
-  const run = m.tool('literature_run')
+  const run = m.tool('fangqiu_run')
   const off = await run.execute({ task: '帮我整理会议纪要', mode: 'auto' }); assert.equal(off.mode, 'none'); assert.match(off.message, /信息与数据整理自动检测已在设置中关闭/)
   const explicit = await run.execute({ task: '整理会议纪要', mode: 'data' }); assert.equal(explicit.mode, 'data'); assert.ok(explicit.runId); assert.match(explicit.protocol, /本轮 runId：/.source ? new RegExp(explicit.runId) : /x/, '协议含冻结runId'); assert.match(explicit.protocol, /查询统计表/); assert.match(explicit.protocol, /80 分，最多 3 次评分/); assert.match(explicit.protocol, /会议场合/); assert.match(explicit.protocol, /面向对象：自定义对象；人群类别：未填写/); assert.match(explicit.protocol, /目标字数：500 字/); assert.match(explicit.protocol, /按逻辑模块生成/); assert.doesNotMatch(explicit.protocol, /## 降AI率要求条例/, '数据整理任务不强行注入文字降AI率条例'); assert.match(explicit.protocol, /使用场景：会议场合/); assert.match(explicit.protocol, /面向对象：自定义对象/); assert.match(explicit.settings, /默认交付格式：文字\/文书成果及报告为 Word（\.docx），数据报表、表格整理与成果对照为 Excel（\.xlsx）/); assert.match(explicit.protocol, /保持其他数据形式|其他数据形式保持不变|保持其他数据形式/)
-  const auto2 = mount({ infoData: { enabled: true } }); const r2 = await auto2.tool('literature_run').execute({ task: '请按社区治理角度创新模式给我几个主旨', mode: 'auto' }); assert.equal(r2.mode, 'innovation'); assert.ok(r2.riskNotice); assert.match(r2.protocol, /可能偏离主题|可能偏离原主题/); assert.match(r2.protocol, /2\.5/); assert.match(r2.protocol, /降AI率要求条例/)
+  const auto2 = mount({ infoData: { enabled: true } }); const r2 = await auto2.tool('fangqiu_run').execute({ task: '请按社区治理角度创新模式给我几个主旨', mode: 'auto' }); assert.equal(r2.mode, 'innovation'); assert.ok(r2.riskNotice); assert.match(r2.protocol, /可能偏离主题|可能偏离原主题/); assert.match(r2.protocol, /2\.5/); assert.match(r2.protocol, /降AI率要求条例/)
   assert.equal((await run.execute({ task: '调研OCR图片识别和录音转写的条件和限制', mode: 'auto' })).mode, 'research')
   assert.equal((await run.execute({ task: '把这段话改写一下，降低AI率', mode: 'auto' })).mode, 'ai')
   assert.equal((await run.execute({ task: '整理这个Excel表格', mode: 'auto' })).mode, 'table')

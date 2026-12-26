@@ -5,9 +5,15 @@ import { dirname, join, resolve } from 'node:path'
 
 export const SESSION_STORE_VERSION = 1
 export const SESSION_STORE_KINDS = Object.freeze(['innovation', 'data', 'scoring'])
-/** 默认 $DSH_HOME/dsh-literature/sessions.json；可用 DSH_LITERATURE_SESSIONS_FILE 覆盖。 */
+/** 默认 $DSH_HOME/dsh-fangqiu-forge/sessions.json；可用 DSH_FANGQIU_SESSIONS_FILE 覆盖。 */
 export function defaultSessionStorePath(env = process.env) {
-  if (env.DSH_LITERATURE_SESSIONS_FILE && env.DSH_LITERATURE_SESSIONS_FILE.trim()) return resolve(env.DSH_LITERATURE_SESSIONS_FILE.trim())
+  if (env.DSH_FANGQIU_SESSIONS_FILE && env.DSH_FANGQIU_SESSIONS_FILE.trim()) return resolve(env.DSH_FANGQIU_SESSIONS_FILE.trim())
+  const home = env.DSH_HOME && env.DSH_HOME.trim() ? resolve(env.DSH_HOME) : join(env.USERPROFILE || env.HOME || process.cwd(), '.dsh')
+  return join(home, 'dsh-fangqiu-forge', 'sessions.json')
+}
+/** 0.6.0 改名前的只读兼容位置：未显式覆盖路径、新文件尚不存在时，首次加载旧会话；保存写入新路径，旧文件保留。 */
+export function legacySessionStorePath(env = process.env) {
+  if (env.DSH_FANGQIU_SESSIONS_FILE && env.DSH_FANGQIU_SESSIONS_FILE.trim()) return null
   const home = env.DSH_HOME && env.DSH_HOME.trim() ? resolve(env.DSH_HOME) : join(env.USERPROFILE || env.HOME || process.cwd(), '.dsh')
   return join(home, 'dsh-literature', 'sessions.json')
 }
@@ -27,8 +33,10 @@ export function serializeSessions(state) {
   return sessions
 }
 export class SessionStore {
-  constructor({ filePath, maxSessions = 100, logger = null } = {}) {
-    this.filePath = resolve(filePath || defaultSessionStorePath())
+  constructor({ filePath, maxSessions = 100, logger = null, env = process.env } = {}) {
+    const explicitPath = typeof filePath === 'string' && filePath.trim() !== ''
+    this.filePath = resolve(explicitPath ? filePath : defaultSessionStorePath(env))
+    this.legacyFilePath = explicitPath ? null : legacySessionStorePath(env)
     this.maxSessions = maxSessions
     this.logger = logger
     this.chain = Promise.resolve()
@@ -38,12 +46,14 @@ export class SessionStore {
   /** 同步读取（插件 register 阶段无异步初始化钩子）；损坏文件不抛出、不删除，下次保存前由原子替换覆盖。 */
   load() {
     const info = { loaded: false, counts: { innovation: 0, data: 0, scoring: 0 }, warnings: [], error: null, path: this.filePath }
-    if (!existsSync(this.filePath)) { this.lastLoad = info; return info }
+    // 仅从旧位置读取一次；下一次保存一定写新路径，不删除、不覆盖旧文件。
+    const sourcePath = !existsSync(this.filePath) && this.legacyFilePath && existsSync(this.legacyFilePath) ? this.legacyFilePath : this.filePath
+    if (!existsSync(sourcePath)) { this.lastLoad = info; return info }
     let parsed
-    try { parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) } catch (e) { info.error = '会话存储读取/解析失败：' + String(e && e.message || e); info.warnings.push(info.error + '。已按空会话启动；原文件保留至下次成功保存前。'); this.lastLoad = info; return info }
+    try { parsed = JSON.parse(readFileSync(sourcePath, 'utf8')) } catch (e) { info.error = '会话存储读取/解析失败：' + String(e && e.message || e); info.warnings.push(info.error + '。已按空会话启动；原文件保留至下次成功保存前。'); this.lastLoad = info; return info }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.sessions || typeof parsed.sessions !== 'object') { info.error = '会话存储格式不符（缺少 sessions 对象）。'; info.warnings.push(info.error + ' 已按空会话启动。'); this.lastLoad = info; return info }
     if (parsed.version !== SESSION_STORE_VERSION) info.warnings.push('会话存储版本为 ' + String(parsed.version) + '，当前期望 ' + SESSION_STORE_VERSION + '；将尽量兼容读取。')
-    info.loaded = true; info.savedAt = parsed.savedAt || null
+    info.loaded = true; info.savedAt = parsed.savedAt || null; info.sourcePath = sourcePath; if (sourcePath !== this.filePath) info.migratedFrom = sourcePath
     for (const kind of SESSION_STORE_KINDS) {
       const raw = Array.isArray(parsed.sessions[kind]) ? parsed.sessions[kind] : []
       const seen = new Set(); const list = raw.filter(s => { if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !s.id || seen.has(s.id)) return false; seen.add(s.id); return true })
@@ -84,7 +94,7 @@ export class SessionStore {
       return this.lastSave
     } catch (e) {
       try { await unlink(tmp) } catch { /* 临时文件可能未生成 */ }
-      const error = String(e && e.message || e); if (this.logger && typeof this.logger.warn === 'function') this.logger.warn('[dsh-literature] 会话持久化失败：' + error)
+      const error = String(e && e.message || e); if (this.logger && typeof this.logger.warn === 'function') this.logger.warn('[dsh-fangqiu-forge] 会话持久化失败：' + error)
       this.lastSave = { ok: false, path: this.filePath, error }; return this.lastSave
     }
   }
@@ -93,7 +103,7 @@ export class SessionStore {
 }
 /** 用持久化存储包装状态：save() 先按上限裁剪内存 Map，再排队原子写入。persist=false 时 save 为空操作。 */
 export function attachSessionPersistence(state, { filePath, maxSessions = 100, env = process.env, logger = null } = {}) {
-  const store = new SessionStore({ filePath: filePath || defaultSessionStorePath(env), maxSessions, logger })
+  const store = new SessionStore({ filePath, maxSessions, logger, env })
   state.store = store
   store.load()
   state.sessionPersistence = store.hydrate(state)

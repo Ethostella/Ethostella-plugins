@@ -10,8 +10,8 @@ const load = async name => import('../' + name)
 
 test('包身份、版本与当前兼容基线声明', async () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  assert.equal(pkg.name, 'dsh-literature')
-  assert.equal(pkg.version, '0.5.2')
+  assert.equal(pkg.name, 'dsh-fangqiu-forge')
+  assert.equal(pkg.version, '0.6.0')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.5 <0.4.0-0')
   for (const key of ['./client', './genres', './writers', './ai-rate', './package.json']) assert.ok(pkg.exports[key], key)
@@ -24,8 +24,8 @@ test('包身份、版本与当前兼容基线声明', async () => {
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'))
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'))
   const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
-  assert.match(patch, /id: literature/)
-  assert.match(patch, /name: 'dsh-literature'/)
+  assert.match(patch, /id: fangqiu/)
+  assert.match(patch, /name: 'dsh-fangqiu-forge'/)
   const log = readFileSync(join(root, 'CHANGELOG.md'), 'utf8')
   assert.match(log, /## 0\.3\.0/)
   assert.match(log, /三轮测试/)
@@ -33,14 +33,14 @@ test('包身份、版本与当前兼容基线声明', async () => {
 })
 
 test('现行运行代码与新界面资源不再使用旧标识', async () => {
-  const active = ['index.js', 'provider.js', 'auto.js', 'config.js', 'settings.js', 'client.js', 'scripts/client-app.js', 'package.json', 'cordis.patch.yml', 'icon.svg', 'locale/zh.json', 'locale/en.json', 'skills/literature-workflow/SKILL.md']
+  const active = ['index.js', 'provider.js', 'auto.js', 'config.js', 'settings.js', 'client.js', 'scripts/client-app.js', 'package.json', 'cordis.patch.yml', 'icon.svg', 'locale/zh.json', 'locale/en.json', 'skills/fangqiu-workflow/SKILL.md']
   for (const file of active) {
     const text = readFileSync(join(root, file), 'utf8')
     assert.doesNotMatch(text, /shizhi|SHIZHI|史志编撰|史志设置/, file)
   }
   assert.equal(existsSync(join(root, 'skills', 'shizhi-workflow')), false)
   const zh = JSON.parse(readFileSync(join(root, 'locale/zh.json'), 'utf8'))
-  assert.equal(zh.meta.title, '文书工作')
+  assert.equal(zh.meta.title, '方遒工坊（Fangqiu Forge）')
 })
 
 test('现代文 7 大类 42 文体（含议论文、说明文与文学写作 4 体）与 12 项属性完整且唯一', async () => {
@@ -265,17 +265,17 @@ test('意图路由：古文/现代文写作、表格、AI率、报告与显式�
   assert.equal(auto.detectMode('给本轮正文评分'), 'score')
   assert.equal(auto.detectMode('复核本轮来源与逻辑'), 'check')
   assert.equal(auto.detectMode('把本轮读取写入记忆'), 'memory')
-  assert.equal(auto.detectMode('执行 /literature-table'), 'table')
-  assert.equal(auto.detectMode('执行 /literature-ai'), 'ai')
-  assert.equal(auto.detectMode('执行 /literature-check'), 'check')
-  assert.equal(auto.detectMode('执行 /literature-score'), 'score')
-  assert.equal(auto.detectMode('执行 /literature'), 'task')
+  assert.equal(auto.detectMode('执行 /fangqiu-table'), 'table')
+  assert.equal(auto.detectMode('执行 /fangqiu-ai'), 'ai')
+  assert.equal(auto.detectMode('执行 /fangqiu-check'), 'check')
+  assert.equal(auto.detectMode('执行 /fangqiu-score'), 'score')
+  assert.equal(auto.detectMode('执行 /fangqiu'), 'task')
   assert.equal(auto.detectMode('执行 /shizhi-score'), null, '旧命令不再被识别')
   assert.equal(auto.detectMode('你好'), null)
   assert.equal(auto.normalizeMode(undefined), 'auto')
   assert.equal(auto.normalizeMode('table'), 'table')
   assert.equal(auto.normalizeMode('bogus'), undefined)
-  assert.equal(auto.explicitMode('执行 /literature-report'), 'report')
+  assert.equal(auto.explicitMode('执行 /fangqiu-report'), 'report')
   assert.equal(auto.explicitMode('写一段诗'), null)
 })
 

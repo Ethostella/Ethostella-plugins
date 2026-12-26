@@ -81,7 +81,7 @@ export class DataQualityManager {
     this.sessions.set(id, s)
     return this.view(s)
   }
-  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('信息与数据整理评分会话不存在或已过期。请调用 literature_run 或 literature_data_quality action=start 开启。'); return s }
+  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('信息与数据整理评分会话不存在或已过期。请调用 fangqiu_run 或 fangqiu_data_quality action=start 开启。'); return s }
   view(s) { return { sessionId: s.id, passScore: s.passScore, maxAttempts: s.maxAttempts, attemptsUsed: s.attempts.length, attempts: s.attempts.map(a => ({ attempt: a.attempt, evaluations: a.evaluations.map(e => ({ dataType: e.dataType, totalScore: e.totalScore, grade: e.grade, passed: e.totalScore >= s.passScore })), averagePassed: a.averagePassed, averageScore: a.averageScore })), state: s.state, exhausted: s.state === 'exhausted', bestAttempt: s.bestAttempt || null } }
   /** 一次评分可同时包含多类（各类独立100分，平均为总结果）；消耗1次评分机会。 */
   score(id, { results }) {

@@ -252,12 +252,12 @@ test('评分框架目录与规则文本：直接引用各引擎权重/维度，�
   assert.ok(c.innovationDeviation.scale.includes('35'))
 })
 
-test('literature_scoring 工具：rules/start/score/status/stats/export 端到端 + 实际回读 Excel', async () => {
+test('fangqiu_scoring 工具：rules/start/score/status/stats/export 端到端 + 实际回读 Excel', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'lit-scoring-'))
   try {
     const state = createWorkspaceState(fixedNow)
     const m = mountTools(state)
-    assert.ok(m.map.has('literature_scoring')); const tool = m.tool('literature_scoring')
+    assert.ok(m.map.has('fangqiu_scoring')); const tool = m.tool('fangqiu_scoring')
     assert.equal(tool.parameters.properties.action.enum.includes('score'), true); assert.equal(tool.parameters.additionalProperties, false)
     const exec = { agent: { session: { cwd: tmp }, ctx: { get: key => key === 'workingDirectory' ? { get: () => tmp } : undefined } } }
 

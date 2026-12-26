@@ -13,7 +13,7 @@ import { writeOutput, writeImplicitOutput, checkOoxmlCompatibility } from '../to
 import { buildDocxFromMarkdown } from '../document-io.js'
 
 const STORE = join(tmpdir(), 'dsh-lit-security-sessions-' + process.pid + '-' + Date.now())
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(STORE, 'sessions.json')
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(STORE, 'sessions.json')
 process.on('exit', () => { try { rmSync(STORE, { recursive: true, force: true }) } catch {} })
 function mount() {
   const tools = new Map()
@@ -35,7 +35,7 @@ async function sandbox() {
 test('F-01/F-07 输入输出仅限会话目录，拒绝绝对、上级、UNC、ADS、符号链接；缺会话上下文失败关闭', async () => {
   const t = await sandbox()
   try {
-    const tool = mount()('literature_table')
+    const tool = mount()('fangqiu_table')
     for (const inputPath of [join(t.outside, 'secret.csv'), t.outside + '/secret.csv', '\\\\server\\share\\secret.csv', '../outside/secret.csv', '..\\outside\\secret.csv', '输入.csv:secret', '输入.csv::$DATA', 'bad\u0000.csv']) {
       const r = await tool.execute({ action: 'read', inputPath }, t.exec)
       assert.equal(r.ok, false, '应拒绝读取 ' + JSON.stringify(inputPath)); assert.match(r.error, /相对路径|上级目录|控制字符|空字符|ADS|冒号|UNC|当前会话/); assert.equal(JSON.stringify(r).includes('TOP_SECRET'), false)
@@ -48,7 +48,7 @@ test('F-01/F-07 输入输出仅限会话目录，拒绝绝对、上级、UNC、A
       assert.equal((await tool.execute(args)).ok, false); const r = await tool.execute(args, {}); assert.equal(r.ok, false); assert.match(r.error, /会话工作目录/)
       const r2 = await tool.execute(args, { agent: { ctx: { get: () => undefined } } }); assert.equal(r2.ok, false); assert.match(r2.error, /会话工作目录/)
     }
-    const doc = mount()('literature_document')
+    const doc = mount()('fangqiu_document')
     assert.equal((await doc.execute({ content: '# 标题\n\n正文' })).ok, false)
     assert.equal((await doc.execute({ content: '# 标题\n\n正文', outputPath: join(t.ws, 'a.docx') }, t.exec)).ok, false)
     await symlink(t.outside, join(t.ws, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
@@ -56,9 +56,9 @@ test('F-01/F-07 输入输出仅限会话目录，拒绝绝对、上级、UNC、A
     const linkedOut = await tool.execute({ action: 'convert', inputPath: '输入.csv', outputPath: 'escape/leak.csv' }, t.exec); assert.equal(linkedOut.ok, false); assert.match(linkedOut.error, /符号链接|联接/); assert.equal(existsSync(join(t.outside, 'leak.csv')), false)
     const linkedDoc = await doc.execute({ content: '# 标题\n\n正文', outputPath: 'escape/leak.docx' }, t.exec); assert.equal(linkedDoc.ok, false); assert.match(linkedDoc.error, /符号链接|联接/); assert.equal(existsSync(join(t.outside, 'leak.docx')), false)
     const linkedDir = await tool.execute({ action: 'convert', inputPath: '输入.csv', outputDir: 'escape' }, t.exec); assert.equal(linkedDir.ok, false); assert.match(linkedDir.error, /符号链接|联接/); assert.deepEqual(await readdir(t.outside), ['secret.csv', 'secret.txt'])
-    const research = mount()('literature_research'); const rr = await research.execute({ action: 'inspect_files', files: ['../outside/secret.txt', 'escape/secret.csv', '输入.csv'] }, t.exec)
+    const research = mount()('fangqiu_research'); const rr = await research.execute({ action: 'inspect_files', files: ['../outside/secret.txt', 'escape/secret.csv', '输入.csv'] }, t.exec)
     assert.equal(rr.ok, true, rr.error); assert.equal(rr.files[0].status, 'rejected'); assert.equal(rr.files[1].status, 'rejected'); assert.equal(rr.files[2].status, 'preflight_ok')
-    const scoring = mount()('literature_scoring'); const sc = await scoring.execute({ action: 'export', outputDir: '交付' }); assert.equal(sc.ok, false); assert.match(sc.error, /会话工作目录/)
+    const scoring = mount()('fangqiu_scoring'); const sc = await scoring.execute({ action: 'export', outputDir: '交付' }); assert.equal(sc.ok, false); assert.match(sc.error, /会话工作目录/)
   } finally { await t.cleanup() }
 })
 
@@ -115,7 +115,7 @@ test('F-03 CSV 公式注入：常见触发前缀与前导空白统一中和；ra
   assert.equal(parseDelimited(rowsToCsv([['=1+1"quoted', 'a,b'], ['=2']]))[0][0], "'=1+1\"quoted")
   const t = await sandbox(); try {
     await writeFile(join(t.ws, '危险.csv'), '公式,文本\n"=HYPERLINK(""http://example.invalid"",""点击"")",普通\n+1,2\n-1,"含,逗号"\n@evil,=2\n ,"空白前导"\n', 'utf8')
-    const tool = mount()('literature_table'); const r = await tool.execute({ action: 'convert', inputPath: '危险.csv', outputPath: '安全输出.csv' }, t.exec); assert.equal(r.ok, true, r.error)
+    const tool = mount()('fangqiu_table'); const r = await tool.execute({ action: 'convert', inputPath: '危险.csv', outputPath: '安全输出.csv' }, t.exec); assert.equal(r.ok, true, r.error)
     const exported = await readFile(r.output.path, 'utf8'); assert.equal(exported.startsWith('\uFEFF'), true); const parsed = parseDelimited(exported)
     for (const row of parsed.slice(1)) for (const cell of row) if (/^[=+\-@]/.test(cell.trimStart())) assert.fail('导出的字段仍以危险前缀开头：' + cell)
     assert.equal(parsed[1][0], "'=HYPERLINK(\"http://example.invalid\",\"点击\")"); assert.equal(parsed[2][0], "'+1"); assert.equal(parsed[3][0], "'-1"); assert.equal(parsed[4][0], "'@evil"); assert.equal(parsed[4][1], "'=2")

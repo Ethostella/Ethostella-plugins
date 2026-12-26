@@ -128,9 +128,9 @@ export class ScoreManager {
     const profile = resolveScoringProfile(genre)
     const s = { id, runId: s_text(runId), title: s_text(title), createdAt: this.now().toISOString(), passScore: ps, genre: s_text(genre), profile: profile.key, sourceText: typeof text === 'string' ? text : '', records: [], state: 'scoring' }
     this.sessions.set(id, s)
-    return { ok: true, ...this.view(s), nextAction: 'score', message: '五维质量评分会话已开启（合格线' + ps + '，文体档' + profile.label + '，满分' + Object.values(profile.max).join('/') + '）。按材料逐维评分并提交 literature_scoring action=score；提供原文 text 时工具会逐字回对引文锚点；总分、等级、红线否决与统计由工具确定性计算。' + (profile.warning ? ' ' + profile.warning : '') }
+    return { ok: true, ...this.view(s), nextAction: 'score', message: '五维质量评分会话已开启（合格线' + ps + '，文体档' + profile.label + '，满分' + Object.values(profile.max).join('/') + '）。按材料逐维评分并提交 fangqiu_scoring action=score；提供原文 text 时工具会逐字回对引文锚点；总分、等级、红线否决与统计由工具确定性计算。' + (profile.warning ? ' ' + profile.warning : '') }
   }
-  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('五维质量评分会话不存在或已过期：请先调用 literature_scoring action=start 开启。'); return s }
+  get(id) { const s = this.sessions.get(id); if (!s) throw new Error('五维质量评分会话不存在或已过期：请先调用 fangqiu_scoring action=start 开启。'); return s }
   view(s) { return { sessionId: s.id, runId: s.runId, title: s.title, passScore: s.passScore, genre: s.genre || '', profile: s.profile || 'general', sourceProvided: typeof s.sourceText === 'string' && s.sourceText.trim() !== '', state: s.state, attemptsUsed: s.records.length, createdAt: s.createdAt } }
   score(id, { title = '', scores, dimensions, redlines = [], passScore, genre, text } = {}) {
     const s = this.get(id); const seq = s.records.length + 1
@@ -157,31 +157,31 @@ export class ScoreManager {
 /** 所有评分框架目录：直接引用各已实现模块的权重/评分项，不维护第二份评分表。 */
 export function getScoringCatalog(settings) {
   return {
-    fiveDimension: { key: 'fiveDimension', label: '五维质量评分', engine: 'arithmetic', tool: 'literature_scoring', scale: '各维0–该档满分；分文体权重合计100', dimensions: FIVE_DIMENSIONS, genreProfiles: FIVE_GENRE_PROFILES, defaultProfile: 'general', grades: FIVE_GRADE_BANDS, defaultPassScore: FIVE_PASS_SCORE, redlines: FIVE_REDLINES, workflow: FIVE_STEPS, evidenceRule: '得分>0须给证据/位置；非满分须写扣分原因+依据；硬否决须提供触发证据。传原文 text 时，每个得分>0维度与所列红线另须用 quote 字段或 evidence 成对引号标出连续原文；工具去空白/Markdown标记后逐字回对，失败即拒绝本次评分。', precheck: 'literature_scoring action=precheck 可先做确定性文本规则预检（字数、段落、标点成对、例证词面线索、说明文首尾文采/严谨性线索）；只作提示，不核验外部事实。' },
-    innovationDeviation: { key: 'innovationDeviation', label: '角度创新·候选偏离度评分', engine: 'arithmetic', tool: 'literature_innovation', scale: '7维各0–5整数，总分35', dimensions: DEVIATION_DIMENSIONS.map(d => ({ key: d.key, label: d.label, question: d.question, low: d.low, max: 5 })), passRules: { standardPercent: 70, relaxedAverage: settings?.innovation?.relaxAverage ?? 2.5, hardBoundaries: ['topic', 'compliance'], warningsBelow: ['evidence', 'innovation'], warningThreshold: 3 }, workflow: ['start', 'submit_round（每轮固定候选数）', '用户明确选择 select/customThesis', '成稿后 rollback'] },
-    innovationRollback: { key: 'innovationRollback', label: '角度创新·成稿18指标回滚', engine: 'weighted-arithmetic', tool: 'literature_innovation', scale: '各指标0–5整数，须逐项给证据', dimensions: ROLLBACK_DIMENSIONS, profiles: ROLLBACK_PROFILES, redlines: ROLLBACK_REDLINES, verdictRule: '绿灯=无红线且达档；红灯=触红线或总分<75或任一维<70；其余黄灯。红灯禁止输出，黄灯可输出但须附警告。', workflow: ['rollback', '红灯→修订重评', '黄/绿灯→finalize→document 门禁导出'] },
-    dataQuality: { key: 'dataQuality', label: '信息与数据整理质量评分', engine: 'arithmetic', tool: 'literature_data_quality', scale: '四类各10项，每项0–10或说明性N/A，单类折算100', taskTypes: Object.fromEntries(Object.entries(DATA_TASK_TYPES).map(([k, v]) => [k, { label: v.label, items: v.items }])), grades: [{ min: 90, grade: '优秀' }, { min: 75, grade: '良好' }, { min: 60, grade: '合格' }, { min: 0, grade: '不合格' }], defaultPassScore: settings?.infoData?.passScore ?? 80, defaultMaxAttempts: settings?.infoData?.maxAttempts ?? 3, docRules: DATA_DOC_RULES, workflow: ['start', 'score（一次可评多类）', '未全过→仅重跑失败类别', '用尽→如实报告未达标'] },
-    aiRate: { key: 'aiRate', label: 'AI痕迹本地启发式评估（非官方检测）', engine: 'heuristic-not-scoring-verdict', tool: 'literature_ai_rate', note: '属于文本特征估计，不计入上述质量评分总分，不参与通过/否决判定。' },
-    exportReadability: { key: 'exportReadability', label: '导出排版与可读性规则', engine: 'deterministic-export', tools: ['literature_document', 'literature_scoring'], rules: EXPORT_READABILITY_RULES, note: '规则与导出实现共用同一数据源，并注入运行时写作协议、设置说明与评分规则文本；只作用于展示副本与新导出版式。静态回读与自动测试不等同于真实Office/WPS实开。' },
+    fiveDimension: { key: 'fiveDimension', label: '五维质量评分', engine: 'arithmetic', tool: 'fangqiu_scoring', scale: '各维0–该档满分；分文体权重合计100', dimensions: FIVE_DIMENSIONS, genreProfiles: FIVE_GENRE_PROFILES, defaultProfile: 'general', grades: FIVE_GRADE_BANDS, defaultPassScore: FIVE_PASS_SCORE, redlines: FIVE_REDLINES, workflow: FIVE_STEPS, evidenceRule: '得分>0须给证据/位置；非满分须写扣分原因+依据；硬否决须提供触发证据。传原文 text 时，每个得分>0维度与所列红线另须用 quote 字段或 evidence 成对引号标出连续原文；工具去空白/Markdown标记后逐字回对，失败即拒绝本次评分。', precheck: 'fangqiu_scoring action=precheck 可先做确定性文本规则预检（字数、段落、标点成对、例证词面线索、说明文首尾文采/严谨性线索）；只作提示，不核验外部事实。' },
+    innovationDeviation: { key: 'innovationDeviation', label: '角度创新·候选偏离度评分', engine: 'arithmetic', tool: 'fangqiu_innovation', scale: '7维各0–5整数，总分35', dimensions: DEVIATION_DIMENSIONS.map(d => ({ key: d.key, label: d.label, question: d.question, low: d.low, max: 5 })), passRules: { standardPercent: 70, relaxedAverage: settings?.innovation?.relaxAverage ?? 2.5, hardBoundaries: ['topic', 'compliance'], warningsBelow: ['evidence', 'innovation'], warningThreshold: 3 }, workflow: ['start', 'submit_round（每轮固定候选数）', '用户明确选择 select/customThesis', '成稿后 rollback'] },
+    innovationRollback: { key: 'innovationRollback', label: '角度创新·成稿18指标回滚', engine: 'weighted-arithmetic', tool: 'fangqiu_innovation', scale: '各指标0–5整数，须逐项给证据', dimensions: ROLLBACK_DIMENSIONS, profiles: ROLLBACK_PROFILES, redlines: ROLLBACK_REDLINES, verdictRule: '绿灯=无红线且达档；红灯=触红线或总分<75或任一维<70；其余黄灯。红灯禁止输出，黄灯可输出但须附警告。', workflow: ['rollback', '红灯→修订重评', '黄/绿灯→finalize→document 门禁导出'] },
+    dataQuality: { key: 'dataQuality', label: '信息与数据整理质量评分', engine: 'arithmetic', tool: 'fangqiu_data_quality', scale: '四类各10项，每项0–10或说明性N/A，单类折算100', taskTypes: Object.fromEntries(Object.entries(DATA_TASK_TYPES).map(([k, v]) => [k, { label: v.label, items: v.items }])), grades: [{ min: 90, grade: '优秀' }, { min: 75, grade: '良好' }, { min: 60, grade: '合格' }, { min: 0, grade: '不合格' }], defaultPassScore: settings?.infoData?.passScore ?? 80, defaultMaxAttempts: settings?.infoData?.maxAttempts ?? 3, docRules: DATA_DOC_RULES, workflow: ['start', 'score（一次可评多类）', '未全过→仅重跑失败类别', '用尽→如实报告未达标'] },
+    aiRate: { key: 'aiRate', label: 'AI痕迹本地启发式评估（非官方检测）', engine: 'heuristic-not-scoring-verdict', tool: 'fangqiu_ai_rate', note: '属于文本特征估计，不计入上述质量评分总分，不参与通过/否决判定。' },
+    exportReadability: { key: 'exportReadability', label: '导出排版与可读性规则', engine: 'deterministic-export', tools: ['fangqiu_document', 'fangqiu_scoring'], rules: EXPORT_READABILITY_RULES, note: '规则与导出实现共用同一数据源，并注入运行时写作协议、设置说明与评分规则文本；只作用于展示副本与新导出版式。静态回读与自动测试不等同于真实Office/WPS实开。' },
   }
 }
 
 export function formatScoringRules(settings) {
   const c = getScoringCatalog(settings); const lines = ['【评分流程与评分表统计（代码内置，工具确定性计算）】', '']
-  lines.push('一、五维质量评分（literature_scoring；非官方认证）')
+  lines.push('一、五维质量评分（fangqiu_scoring；非官方认证）')
   for (const d of c.fiveDimension.dimensions) lines.push('- ' + d.label + '（' + d.key + '，满分 ' + d.max + '）：' + d.description)
   lines.push('通用权重：真实性/证据30、逻辑25、语言20、体例15、资料完备10。分文体档（start 时传 genre，也可传档位键）——' + Object.entries(FIVE_GENRE_PROFILES).map(([k, v]) => k + ' ' + v.label + '：' + Object.values(v.max).join('/')).join('；') + '。各档合计100；未指定用通用档。')
   lines.push('总分=五维得分之和（满分100）；等级：≥90优秀、≥75良好、≥60合格、<60不合格（默认合格线60，可按用户要求调整）；硬否决：' + Object.values(FIVE_REDLINES).map(r => r.label).join('；') + '。任一项触发即不通过，与总分无关。')
   lines.push('证据规则：' + c.fiveDimension.evidenceRule + ' 总分、等级、加权统计与通过判定必须调用工具，不得自行口算。流程：' + FIVE_STEPS.join(' → ') + '。')
   lines.push('预检与限制：' + c.fiveDimension.precheck + ' ' + PRECHECK_DISCLAIMER + ' 独立盲评未实现：同一评分调用内工具无法隔离评分者身份或隐藏前次分数，不得声称已做盲评。')
-  lines.push('', '二、角度创新·候选偏离度（literature_innovation submit_round）', '7维0–5整数：' + c.innovationDeviation.dimensions.map(d => d.label + '（' + d.key + '）').join('、') + '；满分35。常规总评≥70%；主题相关性、合规风险任一为0直接否决；证据支撑<3或创新有效性<3显著警告。')
-  lines.push('', '三、角度创新·成稿回滚（literature_innovation rollback）')
+  lines.push('', '二、角度创新·候选偏离度（fangqiu_innovation submit_round）', '7维0–5整数：' + c.innovationDeviation.dimensions.map(d => d.label + '（' + d.key + '）').join('、') + '；满分35。常规总评≥70%；主题相关性、合规风险任一为0直接否决；证据支撑<3或创新有效性<3显著警告。')
+  lines.push('', '三、角度创新·成稿回滚（fangqiu_innovation rollback）')
   for (const d of ROLLBACK_DIMENSIONS) lines.push('- ' + d.label + '（权重 ' + Math.round(d.weight * 100) + '%）：' + d.indicators.map(i => i.label + '（' + i.key + '，' + i.weight + '%）').join('、'))
   lines.push('各项0–5整数且必须给证据位置；维度分=Σ(得分/5×指标权重)，总分=主题×40%+受众×30%+场景×30%。档位：严格 总分≥88/主题≥88/受众≥85/场景≥85；常规 总分≥85/主题≥85/受众≥80/场景≥80；宽松 总分≥80/主题≥75/受众≥75/场景≥75。红线：' + Object.entries(ROLLBACK_REDLINES).map(([k, v]) => k + '=' + v.label).join('；') + '。触红线或总分<75或任一维<70=红灯；无红线且达档=绿灯；其余黄灯。红灯禁止输出。')
-  lines.push('', '四、信息与数据整理质量评分（literature_data_quality）')
+  lines.push('', '四、信息与数据整理质量评分（fangqiu_data_quality）')
   for (const [k, def] of Object.entries(c.dataQuality.taskTypes)) lines.push('- ' + def.label + '（' + k + '）：' + def.items.map(i => i.seq + '.' + i.label).join(' '))
   lines.push('每项0–10或N/A（须理由，不计分母）；非满分须扣分原因+依据；无证据不得满分。单类分=得分合计/适用满分合计×100，保留1位小数；等级：90优秀/75良好/60合格/<60不合格；多类算术平均、每类均≥合格线才通过；默认80分、最多3次。')
-  lines.push('', '五、统计与导出：literature_scoring action=stats 汇总五维历次记录（最高/最低/平均/通过率/各维均分/最弱维），并汇总全部轮次的创新候选偏离度（7维均分/平均总分/通过率）、回滚三色分布与各维均分、数据质量各类均分；action=export 导出评分统计 Excel（评分规则/综合统计/五维评分记录/五维分项明细/创新评分记录/数据质量记录）。AI率是本地启发式估计，不计入质量评分总分。')
+  lines.push('', '五、统计与导出：fangqiu_scoring action=stats 汇总五维历次记录（最高/最低/平均/通过率/各维均分/最弱维），并汇总全部轮次的创新候选偏离度（7维均分/平均总分/通过率）、回滚三色分布与各维均分、数据质量各类均分；action=export 导出评分统计 Excel（评分规则/综合统计/五维评分记录/五维分项明细/创新评分记录/数据质量记录）。AI率是本地启发式估计，不计入质量评分总分。')
   lines.push('', '六、导出排版与可读性（代码内置，与实现同步）', formatExportReadabilityRules())
   return normalizeChineseTypography(lines.join('\n'))
 }

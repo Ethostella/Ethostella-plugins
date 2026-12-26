@@ -1,10 +1,10 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-literature',
+  id: 'dsh-fangqiu-forge',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useState, useEffect } = React
-    const DATA = __LITERATURE_DATA__
+    const DATA = __FANGQIU_DATA__
     const MIN_CUSTOM = DATA.customStyleMinChars
     const clone = value => JSON.parse(JSON.stringify(value))
 
@@ -180,7 +180,7 @@ window.__ModuleLoader__.load({
     function Check(props) { return h("label", { className: "lit-check" }, h("input", { type: "checkbox", checked: props.checked, disabled: props.disabled, onChange: event => props.onChange(event.target.checked) }), h("span", null, props.label)) }
     function ToggleRow(props) { return h("label", { className: "lit-toggle-row" }, h("span", { className: "lit-toggle-copy" }, h("span", { className: "lit-label" }, props.label), props.hint ? h("span", { className: "lit-hint" }, props.hint) : null), h("input", { className: "lit-toggle-input", type: "checkbox", role: "switch", checked: props.checked, disabled: props.disabled, "aria-label": props.label, onChange: event => props.onChange(event.target.checked) }), h("span", { className: "lit-toggle-track", "aria-hidden": "true" }, h("span", { className: "lit-toggle-thumb" }))) }
 
-    function LiteraturePanel(props) {
+    function FangqiuPanel(props) {
       const { form } = props
       const state = useConfigState(form)
       const [draft, setDraft] = useState(() => normalizeSettings(state && state.value))
@@ -217,7 +217,7 @@ window.__ModuleLoader__.load({
       const changeDraft = updater => { setDraft(updater); setStatus(prev => (prev.startsWith("已保存") || prev === "当前已是默认值。") ? "" : prev) }
       const update = patch => changeDraft(prev => ({ ...prev, ...patch }))
       const updateAncient = patch => changeDraft(prev => ({ ...prev, ancient: { ...prev.ancient, ...patch } }))
-      const updateLiterature = (key, value) => changeDraft(prev => ({ ...prev, modern: { ...prev.modern, literature: { ...prev.modern.literature, [key]: value } } }))
+      const updateLiterarySettings = (key, value) => changeDraft(prev => ({ ...prev, modern: { ...prev.modern, literature: { ...prev.modern.literature, [key]: value } } }))
       const updateOutline = patch => changeDraft(prev => ({ ...prev, ancient: { ...prev.ancient, outline: { ...prev.ancient.outline, ...patch } } }))
       const updatePrinciples = patch => changeDraft(prev => ({ ...prev, ancient: { ...prev.ancient, principles: { ...prev.ancient.principles, ...patch } } }))
       const updatePrinciple = (id, patch) => updatePrinciples({ items: draft.ancient.principles.items.map(item => item.id === id ? { ...item, ...patch } : item) })
@@ -245,7 +245,7 @@ window.__ModuleLoader__.load({
           const ops = Object.entries(value).map(([key, val]) => ({ op: "set", path: [key], value: val }))
           ops.push({ op: "unset", path: ["template"] }, { op: "unset", path: ["outline"] }, { op: "unset", path: ["principles"] })
           const ok = await mutateConfig(form, ops, state.revision)
-          setStatus(ok ? "已保存。下次调用文书工作工具或 /literature 命令时读取这些设置。" : "保存被 Host 拒绝；当前设置未改变。")
+          setStatus(ok ? "已保存。下次调用文书工作工具或 /fangqiu 命令时读取这些设置。" : "保存被 Host 拒绝；当前设置未改变。")
         } catch (error) { setStatus(`保存失败：${error instanceof Error ? error.message : String(error)}`) } finally { setBusy(false) }
       }
 
@@ -304,8 +304,8 @@ window.__ModuleLoader__.load({
 
       const genreGroups = DATA.categories.map(cat => h("optgroup", { key: cat.key, label: `${cat.label}（${DATA.genres.filter(g => g.category === cat.key).length}）` }, DATA.genres.filter(g => g.category === cat.key).map(g => h("option", { key: g.key, value: g.key }, g.label))))
       const attrKeys = ["purpose", "reader", "expression", "structure", "logic", "evidence", "norms", "register", "tone", "density", "title", "caution"]
-      const isLiterature = modernGenre.category === DATA.literatureCategoryKey
-      const literatureKeys = ["perspective", "language", "emotion", "pacing", "ending"].concat(draft.modern.genre === "shige" ? ["poetryForm"] : [])
+      const isLiterary = modernGenre.category === DATA.literatureCategoryKey
+      const literaryKeys = ["perspective", "language", "emotion", "pacing", "ending"].concat(draft.modern.genre === "shige" ? ["poetryForm"] : [])
       const modernCategoryLabel = DATA.categories.find(c => c.key === modernGenre.category).label
       const modernBasics = h("section", { className: "lit-card", key: "modern-basics" },
         h(SectionHead, { title: "文体", extra: h("span", { className: "lit-badge" }, `${DATA.categories.length} 大类 · ${DATA.genres.length} 文体 · ${attrKeys.length} 项属性`) }),
@@ -318,12 +318,12 @@ window.__ModuleLoader__.load({
           h("summary", { className: "lit-label" }, `「${modernGenre.label}」写作属性（${modernCategoryLabel}）`),
           h("div", { className: "lit-attrs" }, attrKeys.map(key => h("div", { className: "lit-attr", key }, h("b", null, `${DATA.attrLabels[key]}：`), modernGenre[key]))),
         ),
-        isLiterature ? h("div", { className: "lit-subpanel", "data-literature-settings": "true" },
+        isLiterary ? h("div", { className: "lit-subpanel", "data-fangqiu-settings": "true" },
           h("div", { className: "lit-sub-title" }, `「${modernGenre.label}」文学写作专项设置（仅文学写作文体生效）`),
           h("div", { className: "lit-grid" },
-            literatureKeys.map(key => h("label", { className: "lit-field", key: `literature-${key}` },
+            literaryKeys.map(key => h("label", { className: "lit-field", key: `fangqiu-${key}` },
               h("span", { className: "lit-label" }, key === "perspective" && draft.modern.genre === "shige" ? "抒情主体与叙事视角" : DATA.literatureLabels[key]),
-              h("select", { className: "lit-select", value: draft.modern.literature[key], disabled, "aria-label": DATA.literatureLabels[key], onChange: event => updateLiterature(key, event.target.value) }, DATA.literatureOptions[key].map(opt => h("option", { key: opt.key, value: opt.key }, opt.label))),
+              h("select", { className: "lit-select", value: draft.modern.literature[key], disabled, "aria-label": DATA.literatureLabels[key], onChange: event => updateLiterarySettings(key, event.target.value) }, DATA.literatureOptions[key].map(opt => h("option", { key: opt.key, value: opt.key }, opt.label))),
             )),
           ),
           h("span", { className: "lit-hint" }, "文学允许合情合理的艺术虚构，但不得伪造真实来源、引文或出处；专项设置优先于一般文风参考，AI率提示、修订对照与默认 Word 导出沿用原流程。"),
@@ -396,7 +396,7 @@ window.__ModuleLoader__.load({
         h(SectionHead, { title: "写作模式", extra: h("span", { className: "lit-badge" }, !draft.autoDetect ? "自动检测已关闭" : (draft.autoExecute ? "自动执行" : "仅检测")) }),
         h("div", { className: "lit-toggle-list" },
           h(ToggleRow, { checked: draft.autoDetect, disabled, label: "自动检测写作、表格与 AI率意图", onChange: value => update({ autoDetect: value }) }),
-          h(ToggleRow, { checked: draft.autoExecute, disabled, label: "读取后直接执行低风险步骤", hint: "与输入框下方的「文书模式」开关读写同一组设置；高风险动作始终先确认，关闭后仍可用 /literature 显式调用。", onChange: value => update({ autoExecute: value }) }),
+          h(ToggleRow, { checked: draft.autoExecute, disabled, label: "读取后直接执行低风险步骤", hint: "与输入框下方的「文书模式」开关读写同一组设置；高风险动作始终先确认，关闭后仍可用 /fangqiu 显式调用。", onChange: value => update({ autoExecute: value }) }),
         ),
         h("div", { className: "lit-divider" }),
         h(ToggleRow, { checked: draft.innovation.enabled, disabled, label: "角度创新模式", hint: "先给出角度候选，再做偏离度筛选与回滚评分。", onChange: value => changeDraft(prev => ({ ...prev, innovation: { ...prev.innovation, enabled: value } })) }),
@@ -492,8 +492,8 @@ window.__ModuleLoader__.load({
     function useConfigState(form) { const [state, setState] = useState(() => readConfigState(form)); useEffect(() => { if (!form || typeof form.subscribe !== "function") return undefined; const update = () => setState(readConfigState(form)); update(); return form.subscribe(update) }, [form]); return state }
     function mutateConfig(form, ops, revision) { if (!form) return Promise.resolve(false); if (typeof form.mutate === "function") return Promise.resolve(form.mutate(ops, revision)); if (typeof form.set !== "function") return Promise.resolve(false); return (async () => { for (const op of ops) { if (op.op === "set") await form.set(op.path[0], op.value); else if (op.op === "unset") await form.set(op.path[0], undefined) } return true })() }
 
-    // 直接把原始配置表单交给 LiteraturePanel：只订阅一次、使用稳定引用，避免包装对象每次渲染触发重复订阅。
-    function SidebarPanel(props) { return h(LiteraturePanel, { form: props && props.form }) }
+    // 直接把原始配置表单交给 FangqiuPanel：只订阅一次、使用稳定引用，避免包装对象每次渲染触发重复订阅。
+    function SidebarPanel(props) { return h(FangqiuPanel, { form: props && props.form }) }
 
     const SWITCH_STYLE = `
       .lit-mode-dock { display:flex; align-items:center; justify-content:center; gap:8px; padding:5px 0 1px; flex-wrap:wrap; font-size:12px; }
@@ -520,13 +520,13 @@ window.__ModuleLoader__.load({
       const toggle = async () => { if (disabled) return; setBusy(true); setNote(''); try { const ok = await mutateConfig(form, [{ op: 'set', path: ['autoDetect'], value: !enabled }, { op: 'set', path: ['autoExecute'], value: !enabled }], state.revision); setNote(ok ? '' : '保存被拒绝') } catch (error) { setNote(`保存失败：${error instanceof Error ? error.message : String(error)}`) } finally { setBusy(false) } }
       const toggleInnovation = async () => { if (disabled) return; setBusy(true); setNote(''); try { const next = { ...current.innovation, enabled: !innovationEnabled, hardBoundaries: ['topic', 'compliance'] }; const ok = await mutateConfig(form, [{ op: 'set', path: ['innovation'], value: next }], state.revision); setNote(ok ? '' : '保存被拒绝') } catch (error) { setNote(`保存失败：${error instanceof Error ? error.message : String(error)}`) } finally { setBusy(false) } }
       return h('div', { className: 'lit-mode-dock' }, h('style', null, SWITCH_STYLE),
-        h('label', { className: 'lit-mode-switch', title: '文书模式：开启后自动检测并执行低风险写作／表格／AI率任务；关闭后不自动检测，仍可用显式 /literature 命令' },
+        h('label', { className: 'lit-mode-switch', title: '文书模式：开启后自动检测并执行低风险写作／表格／AI率任务；关闭后不自动检测，仍可用显式 /fangqiu 命令' },
           h('input', { type: 'checkbox', checked: enabled, disabled, 'aria-label': '文书模式', onChange: () => { void toggle() } }),
           h('span', { className: `lit-mode-track${enabled ? ' is-on' : ''}` }, h('span', { className: 'lit-mode-thumb' })),
           h('span', { className: 'lit-mode-name' }, '文书模式'),
           h('span', { className: 'lit-mode-state' }, ready ? (enabled ? '已启用' : '已关闭') : (state && state.status === 'loading' ? '加载中' : '不可用')),
         ),
-        h('label', { className: 'lit-mode-switch', title: '角度创新模式：先声明风险，再生成角度候选并做偏离度/回滚评分。关闭时仍可用 /literature-innovation 显式启动。' },
+        h('label', { className: 'lit-mode-switch', title: '角度创新模式：先声明风险，再生成角度候选并做偏离度/回滚评分。关闭时仍可用 /fangqiu-innovation 显式启动。' },
           h('input', { type: 'checkbox', checked: innovationEnabled, disabled, 'aria-label': '角度创新模式', onChange: () => { void toggleInnovation() } }),
           h('span', { className: `lit-mode-track${innovationEnabled ? ' is-on' : ''}` }, h('span', { className: 'lit-mode-thumb' })),
           h('span', { className: 'lit-mode-name' }, '角度创新模式'),
@@ -551,11 +551,11 @@ window.__ModuleLoader__.load({
       _internals: { normalizeSettings, DATA },
       apply(ctx) {
         ctx.inject(['configForms'], served => {
-          const form = served.configForms && typeof served.configForms.get === 'function' ? served.configForms.get('literature') : undefined
-          served.slots.inject('sidebar.panellist', () => served.slots.register({ name: 'sidebar.panellist', id: 'literature', order: 25, label: '文书设置' }, SidebarIcon))
-          served.slots.inject('main', () => served.slots.register({ name: 'main', key: 'literature' }, () => h(SidebarPanel, { form })))
-          served.slots.inject('conversation.composer.dock', () => served.slots.register({ name: 'conversation.composer.dock', id: 'literature-mode', order: 60, label: '文书模式' }, () => h(ComposerModeSwitch, { form })))
-          served.slots.inject('conversation.hero.frame', () => served.slots.register({ name: 'conversation.hero.frame', id: 'literature-hero-switch', order: 100 }, props => { if (!(props && props.hero)) return props && props.children; return addSwitchToComposerSeat(props.children, h(ComposerModeSwitch, { form })) }))
+          const form = served.configForms && typeof served.configForms.get === 'function' ? served.configForms.get('fangqiu') : undefined
+          served.slots.inject('sidebar.panellist', () => served.slots.register({ name: 'sidebar.panellist', id: 'fangqiu', order: 25, label: '文书设置' }, SidebarIcon))
+          served.slots.inject('main', () => served.slots.register({ name: 'main', key: 'fangqiu' }, () => h(SidebarPanel, { form })))
+          served.slots.inject('conversation.composer.dock', () => served.slots.register({ name: 'conversation.composer.dock', id: 'fangqiu-mode', order: 60, label: '文书模式' }, () => h(ComposerModeSwitch, { form })))
+          served.slots.inject('conversation.hero.frame', () => served.slots.register({ name: 'conversation.hero.frame', id: 'fangqiu-hero-switch', order: 100 }, props => { if (!(props && props.hero)) return props && props.children; return addSwitchToComposerSeat(props.children, h(ComposerModeSwitch, { form })) }))
         })
       },
     }

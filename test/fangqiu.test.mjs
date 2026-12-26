@@ -14,8 +14,8 @@ import {
 
 const SETTING_KEYS = ['perspective', 'language', 'emotion', 'pacing', 'ending', 'poetryForm']
 const ALL_AUTO = { perspective: 'auto', language: 'auto', emotion: 'auto', pacing: 'auto', ending: 'auto', poetryForm: 'auto' }
-const TEST_STORE_DIR = join(tmpdir(), 'dsh-literature-styles-' + process.pid + '-' + Date.now());
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
+const TEST_STORE_DIR = join(tmpdir(), 'dsh-fangqiu-styles-' + process.pid + '-' + Date.now());
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(TEST_STORE_DIR, 'sessions.json');
 process.on('exit', () => { try { rmSync(TEST_STORE_DIR, { recursive: true, force: true }); } catch {} });
 
 test('文学写作专项设置：默认值、选项与标签完整且一致', () => {
@@ -180,10 +180,10 @@ function mount(config = {}) {
   return { tools, commands, config, provider: () => factory() }
 }
 
-test('literature_run：文学写作文体的中文名/键覆盖、专项设置与创作边界注入且不写回配置', async () => {
+test('fangqiu_run：文学写作文体的中文名/键覆盖、专项设置与创作边界注入且不写回配置', async () => {
   const litConfig = { perspective: 'third_limited', language: 'lyrical', emotion: 'nostalgic', pacing: 'slow', ending: 'imagery', poetryForm: 'free' }
   const m = mount({ branch: 'ancient', autoDetect: true, autoExecute: true, modern: { genre: 'baogao', literature: { ...litConfig } } })
-  const run = m.tools.get('literature_run')
+  const run = m.tools.get('fangqiu_run')
 
   const novel = await run.execute({ task: '写一个关于海边旧书店的短篇故事', mode: 'task', branch: 'modern', genre: '小说' })
   assert.equal(novel.mode, 'task')
@@ -246,9 +246,9 @@ test('literature_run：文学写作文体的中文名/键覆盖、专项设置�
   assert.match(run.parameters.properties.genre.description, /议论文\/说明文/)
 })
 
-test('literature_run：设置预设为文学体裁时自动检测任务按文学协议执行', async () => {
+test('fangqiu_run：设置预设为文学体裁时自动检测任务按文学协议执行', async () => {
   const m = mount({ branch: 'modern', autoDetect: true, autoExecute: true, modern: { genre: 'shige', literature: { perspective: 'first', language: 'lyrical', emotion: 'warm', pacing: 'balanced', ending: 'imagery', poetryForm: 'rhymed' } } })
-  const run = m.tools.get('literature_run')
+  const run = m.tools.get('fangqiu_run')
   const res = await run.execute({ task: '帮我写一首关于故乡春天的现代诗' })
   assert.equal(res.mode, 'task')
   assert.equal(res.branch, 'modern')
@@ -300,7 +300,7 @@ test('议论文与说明文：归类、12 项属性、协议注入正确且不�
   assert.match(explainSettings, /- 事实证据要求：知识、数据、原理、名称须有可靠依据/)
   assert.doesNotMatch(explainSettings, /文学写作专项设置|文学写作创作边界|诗体形式/)
   const m = mount({ branch: 'ancient', autoDetect: true, autoExecute: true, modern: { genre: 'baogao' } })
-  const run = m.tools.get('literature_run')
+  const run = m.tools.get('fangqiu_run')
   const essay = await run.execute({ task: '写一篇关于终身学习的议论文', mode: 'task', branch: 'modern', genre: '议论文' })
   assert.equal(essay.genre, '议论文')
   assert.match(essay.protocol, /当前板块：现代文写作；文体：议论文。/)
@@ -333,13 +333,13 @@ async function loadClientDef() {
   const prev = globalThis.window
   globalThis.window = { __ModuleLoader__: { load(value) { def = value } } }
   try {
-    await import('../client.js?literature-ui-test=' + Date.now())
+    await import('../client.js?fangqiu-ui-test=' + Date.now())
   } finally {
     if (prev === undefined) delete globalThis.window
     else globalThis.window = prev
   }
   assert.ok(def && typeof def.factory === 'function', 'client.js 应通过 __ModuleLoader__.load 注册 factory')
-  assert.equal(def.id, 'dsh-literature')
+  assert.equal(def.id, 'dsh-fangqiu-forge')
   loadedDef = def
   return def
 }
@@ -386,7 +386,7 @@ async function mountPanel(snapshot) {
   }
   let mainComponent = null
   const served = {
-    configForms: { get(name) { assert.equal(name, 'literature'); return form } },
+    configForms: { get(name) { assert.equal(name, 'fangqiu'); return form } },
     slots: {
       inject(name, register) { register() },
       register(meta, component) { if (meta.name === 'main') mainComponent = component },
@@ -400,7 +400,7 @@ async function mountPanel(snapshot) {
   }
 }
 
-function findLitBlock(tree) { return walk(tree).find(node => node.props && node.props['data-literature-settings'] === 'true') }
+function findLitBlock(tree) { return walk(tree).find(node => node.props && node.props['data-fangqiu-settings'] === 'true') }
 function findSelect(tree, ariaLabel) { return walk(tree).find(node => node.type === 'select' && node.props['aria-label'] === ariaLabel) }
 function findGenreSelect(tree) { return walk(tree).find(node => node.type === 'select' && node.props['aria-label'] === undefined && node.props.value && walk(node).length > 1) }
 function labelTexts(tree) { return walk(tree).filter(node => node.props && node.props.className === 'lit-label').map(textOf) }

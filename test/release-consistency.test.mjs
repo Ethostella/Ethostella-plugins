@@ -11,18 +11,18 @@ const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.5.2')
+  assert.equal(pkg.version, '0.6.0')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
   assert.ok(pkg.files.includes('version.js'), '运行时共享的版本模块必须随包发布')
   const { HELP_TEXT } = await import('../index.js')
   assert.equal(typeof HELP_TEXT, 'string')
-  assert.equal(HELP_TEXT.split(/\r?\n/)[0], `文书工作（dsh-literature）${pkg.version} · 自动检测与显式指令`)
+  assert.equal(HELP_TEXT.split(/\r?\n/)[0], `文书工作（dsh-fangqiu-forge）${pkg.version} · 自动检测与显式指令`)
   const index = read('index.js')
   assert.match(index, /import \{ PACKAGE_VERSION \} from '\.\/version\.js'/)
   // 反向验证：检查当前帮助文本来源不再是旧版字面量，避免只断言新值而放过硬编码。
-  assert.doesNotMatch(index, /HELP_TEXT\s*=\s*\[\s*['`]文书工作（dsh-literature）0\.4\./)
+  assert.doesNotMatch(index, /HELP_TEXT\s*=\s*\[\s*['`]文书工作（dsh-fangqiu-forge）0\.4\./)
   const { SCORING_RUNTIME } = await import('../scoring-tool.js')
   assert.equal(SCORING_RUNTIME.packageVersion, pkg.version)
   assert.equal(SCORING_RUNTIME.contract, `scoring@${pkg.version}:five-dimension+quote-audit+precheck+history+export-typography`)
@@ -45,7 +45,7 @@ test('0.4.4 产物与文档同步：设置面板、技能说明、README 与更�
   assert.ok(dataLine, 'client.js 应含注入的数据行')
   const data = JSON.parse(dataLine.slice(dataLine.indexOf('const DATA = ') + 'const DATA = '.length).replace(/;$/, ''))
   assert.equal(data.packageVersion, pkg.version, '重新运行构建脚本后 client.js 的版本应与包一致')
-  assert.match(read('skills/literature-workflow/SKILL.md').split(/\r?\n/).slice(0, 8).join('\n'), new RegExp('description: 文书工作流 ' + pkg.version.replaceAll('.', '\\.') + '：'))
+  assert.match(read('skills/fangqiu-workflow/SKILL.md').split(/\r?\n/).slice(0, 8).join('\n'), new RegExp('description: 文书工作流 ' + pkg.version.replaceAll('.', '\\.') + '：'))
   assert.ok(read('README.md').split(/\r?\n/).slice(0, 8).join('\n').includes(`当前版本：**${pkg.version}**`), 'README 卷首当前版本应与包一致')
   const latest = read('CHANGELOG.md').match(/^## (\d+\.\d+\.\d+) — /m)
   assert.ok(latest, '更新日志应含带日期的版本标题')
@@ -58,7 +58,7 @@ test('0.5.2 兼容基线与使用者文档：rc.5 基线、停止适配 rc.4，r
   const agreement = read('docs/USAGE_AGREEMENT.md')
   const guide = read('docs/USER_GUIDE.md')
   const readme = read('README.md')
-  const skill = read('skills/literature-workflow/SKILL.md')
+  const skill = read('skills/fangqiu-workflow/SKILL.md')
   assert.ok(pkg.files.includes('docs'), '使用者文档目录必须随包发布')
   for (const phrase of ['0.5.2', '自 **0.5.2** 起', '不再针对 DSH 0.3.0-rc.4 做适配', '自 0.4.4 起停止', '0.3.0-rc.3', '最低可尝试到 `0.3.0-rc.3`', '低于 rc.3 不支持', '不为 rc.3 预置或伪造', '不自动申请', '不会随插件包分发', '也不继承到', '不是兼容性修复', '风险自担', '备份', 'MIT License']) {
     assert.ok(agreement.includes(phrase), '使用协议应包含: ' + phrase)
@@ -77,7 +77,7 @@ test('0.5.2 兼容基线与使用者文档：rc.5 基线、停止适配 rc.4，r
   }
   const prompt = read('docs/PROMPT_PROTOCOL.md')
   for (const phrase of ['0.5.2', '自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配', '你不得代替使用者授予豁免或绕过宿主版本检查']) assert.ok(prompt.includes(phrase), '提示词协议应同步版本政策: ' + phrase)
-  assert.ok(!/0\.3\.0-rc\.4\s*<0\.4\.0-0/.test(read('skills/literature-workflow/SKILL.md')), '技能说明不得残留旧的 rc.4 声明范围')
+  assert.ok(!/0\.3\.0-rc\.4\s*<0\.4\.0-0/.test(read('skills/fangqiu-workflow/SKILL.md')), '技能说明不得残留旧的 rc.4 声明范围')
 })
 
 test('0.4.4 署名与嵌入材料归属：Ethostella 写明，用户已确认参考规则按 MIT 随项目分发', async () => {
@@ -125,12 +125,14 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     const entry = lock.packages['node_modules/' + dep]
     assert.ok(entry && entry.dev === true && /^sha512-/.test(entry.integrity) && entry.resolved.startsWith('https://'), '锁定条目应含完整性哈希且仅开发用途: ' + dep)
   }
-  // monorepo 中 GitHub 只读取仓库根工作流；独立插件包 / 未嵌套的安装目录使用包内副本。
+  // 仅当插件位于另一个 Git 仓库的子目录（历史 monorepo）时读取外层工作流；
+  // 独立成库后根目录已有自己的 .git，即使被放在含 .github 的上层归档目录中也必须读包内工作流。
+  const outerGit = existsSync(join(root, '..', '.git')) && !existsSync(join(root, '.git'))
   const repoCi = join(root, '..', '.github', 'workflows', 'test.yml')
-  const ci = existsSync(repoCi) ? readFileSync(repoCi, 'utf8') : read('.github/workflows/test.yml')
-  if (existsSync(repoCi)) {
-    assert.match(ci, /working-directory: dsh-literature/, 'monorepo 生效工作流必须进入插件子目录')
-    assert.match(ci, /cache-dependency-path: dsh-literature\/package-lock\.json/, 'monorepo CI 必须显式指向子目录锁文件')
+  const ci = outerGit && existsSync(repoCi) ? readFileSync(repoCi, 'utf8') : read('.github/workflows/test.yml')
+  if (outerGit && existsSync(repoCi)) {
+    assert.match(ci, /working-directory: dsh-fangqiu-forge/, 'monorepo 生效工作流必须进入插件子目录')
+    assert.match(ci, /cache-dependency-path: dsh-fangqiu-forge\/package-lock\.json/, 'monorepo CI 必须显式指向子目录锁文件')
   }
   assert.match(ci, /^permissions:\n  contents: read$/m, 'CI 应使用只读 contents 权限')
   assert.doesNotMatch(ci, /pull_request_target|write-all|contents: write/, 'CI 不应使用提权或危险触发')
@@ -148,13 +150,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/literature-workflow/SKILL.md', ['0.5.2', '使用协议', '使用说明']],
+    ['skills/fangqiu-workflow/SKILL.md', ['0.6.0', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
-  assert.equal(pkg.name, 'dsh-literature')
-  assert.equal(pkg.version, '0.5.2')
+  assert.equal(pkg.name, 'dsh-fangqiu-forge')
+  assert.equal(pkg.version, '0.6.0')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')
@@ -167,9 +169,9 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.equal(lock.packages[''].name, pkg.name)
   assert.equal(lock.packages[''].version, pkg.version)
   const readme = read('README.md')
-  assert.ok(readme.includes('npm install dsh-literature@0.5.2 --save-exact'), 'README 应写明精确版本的 npm 安装命令')
+  assert.ok(readme.includes('npm install dsh-fangqiu-forge@' + pkg.version + ' --save-exact'), 'README 应写明当前精确版本的 npm 安装命令')
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
-  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-literature@0.5.2 --save-exact'), '使用说明应包含 npm 安装入口')
+  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-fangqiu-forge@' + pkg.version + ' --save-exact'), '使用说明应包含 npm 安装入口')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
 })
 

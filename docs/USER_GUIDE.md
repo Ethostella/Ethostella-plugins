@@ -1,12 +1,12 @@
-# dsh-literature 使用说明
+# dsh-fangqiu-forge 使用说明
 
-适用版本：**0.5.2**　｜　更新日期：2026-12-26　｜　包名：`dsh-literature`（界面名“文书工作”）
+适用版本：**0.6.0**　｜　更新日期：2026-12-26　｜　包名：`dsh-fangqiu-forge`（界面名“方遒工坊 / Fangqiu Forge”，导航仍称“文书设置”）
 
 > 使用前请先阅读[使用协议与风险告知](USAGE_AGREEMENT.md)。本说明帮助使用者快速开始；执行模型须遵守的细则是[文书工作提示词协议](PROMPT_PROTOCOL.md)。
 
 ## 一、它是什么
 
-dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供：
+dsh-fangqiu-forge 是 DeepSeek Harness（DSH）的双板块写作工作台，提供：
 
 - **古文写作**：志书、年鉴、专题史志文章、人物传记、大事记、地情考据、序跋碑记、文言应用文，以及体例模板、篇目、原则权重。
 - **现代文写作**：7 大类 42 种文体（公务、事务、议论说理、新闻传播、说明应用、职场商务、文学写作），含议论文、说明文与小说/散文/诗歌/剧本的六项文学专项设置。
@@ -17,16 +17,16 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 ## 二、安装、启用与确认版本
 
 1. 确认 DSH 版本匹配 `>=0.3.0-rc.5 <0.4.0-0`。本版适配基线为 **DSH 0.3.0-rc.5**；**自 0.5.2 起不再为 0.3.0-rc.4 适配**，对 rc.3 的适配也已自 0.4.4 起停止。rc.4、rc.3 等范围外版本默认由宿主拒绝，不保证可加载或可用。若仍要在范围外的 rc.3 上尝试，**rc.3 仅可由本人在阅读宿主风险警告后，通过 DSH 官方插件管理界面或 CLI 申请精确版本强制豁免，最低可尝试到 `0.3.0-rc.3`；低于 rc.3 不支持，请先升级 DSH**。豁免不是修复、适配或支持，也不随版本升级继承；插件包不预置、不代授授权。操作与风险见[使用协议第五节](USAGE_AGREEMENT.md#dsh-version-policy)。
-2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-literature@0.5.2 --save-exact`（官方 registry、MIT）；npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下 `local-plugins/dsh-literature-0.3.0`；目录名中的 `0.3.0` 是历史路径，不是包版本，请以 `package.json` 和运行指纹为准。
+2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-fangqiu-forge@0.6.0 --save-exact`（官方 registry、MIT）；npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下的本地源码目录；该目录可能沿用历史名 `local-plugins/dsh-literature-0.3.0`，只是兼容旧 `link:` 的物理路径，不是包名或当前版本，请以 `package.json` 和运行指纹为准。独立仓库与 npm 包不需要该历史目录。
 3. 更新源码或版本后，重载插件/刷新页面；Host 侧工具可能仍缓存旧模块，必要时重启 DSH。磁盘文件更新不等于当前会话已加载。
-4. 生效检查：设置面板徽标显示“文书工作 v当前版本”；或在工具测试中调用 `literature_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.5.2`、`runtime.contract` 以 `scoring@0.5.2` 开头。
+4. 生效检查：设置面板徽标显示“文书工作 v当前版本”；或在工具测试中调用 `fangqiu_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.6.0`、`runtime.contract` 以 `scoring@0.6.0` 开头。
 5. 版本归属：本版本以 **Ethostella** 署名，原创代码采用 MIT License，设置面板底部显示“© 2026 Ethostella”。嵌入参考文本的来源与授权另见[嵌入材料来源、授权与归属说明](MATERIALS_ATTRIBUTION.md)：用户已说明这些材料为本人撰写或手机端 DeepSeek 生成，并确认按与项目相同的 MIT 许可随项目分发。
 
 ## 三、界面、开关与设置优先级
 
 1. **文书设置**：左侧导航打开设置面板，顶部切换“古文写作 / 现代文写作 / 通用”。现代文默认显示文体与文风参考，12 项写作属性收进可展开的折叠区；选中文学文体时显示文学写作六项专项设置（叙事视角、语言风格、情感基调、节奏与篇幅、收束方式、诗体形式；诗体仅诗歌生效）。古文基础项直接可见，体例模板、原则与示例参考收进「进阶设置」；通用页把高频模式/生成/场景置前，其余高级规则折叠，展开后即可修改。保存栏固定底部，仅内容区滚动；未改动时保存按钮禁用，改动后显示未保存状态。
-2. **文书模式开关**：开启时自动检测写作、表格、AI 率、创新、数据、调研等意图并注入协议；关闭后自动检测与技能供给停用，显式 `/literature*` 命令仍可用。
-3. **角度创新模式开关**：默认关闭。开启时会声明角度可能偏离主题的风险由使用者承担；显式 `/literature-innovation` 可只为当前任务临时开启，不写回设置。
+2. **文书模式开关**：开启时自动检测写作、表格、AI 率、创新、数据、调研等意图并注入协议；关闭后自动检测与技能供给停用，显式 `/fangqiu*` 命令仍可用。
+3. **角度创新模式开关**：默认关闭。开启时会声明角度可能偏离主题的风险由使用者承担；显式 `/fangqiu-innovation` 可只为当前任务临时开启，不写回设置。
 4. **其他设置组**：角度创新、信息与数据、写作生成（整篇/逻辑模块、目标字数、容差）、AI 率、表格严格依据原表、使用场景与面向对象、安全底线（只读）。
 5. **优先级**：显式用户要求 ＞ 本轮冻结的设置快照 ＞ 设置面板默认值。每个文书任务启动后冻结设置；会话中修改全局设置不会影响已启动任务，但本轮明确的用户新要求仍优先。
 
@@ -34,25 +34,25 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 
 ### 1. 起草或改写文章
 
-- 直接说明要写什么、给谁看、篇幅、交付格式；或使用 `/literature`。插件开启文书模式时也可自动识别。
+- 直接说明要写什么、给谁看、篇幅、交付格式；或使用 `/fangqiu`。插件开启文书模式时也可自动识别。
 - 没有特别格式要求时，文书正文和报告默认导出 `.docx`，写入会话 `output/`，同名自动避让 `-2`/`-3`，不覆盖旧稿。明确要求 Markdown、纯文本或其他格式时以你为准。
 - 事实、数据、引文、文号必须可追溯；没有材料的地方会标待核实或说明缺口，不应要求模型编造。
-- 修改已有文稿（润色、审校、改写、降 AI 率等）凡交付修改后文稿，须同时提供 `literature_revision` 生成的六工作表 `.xlsx`（修订、段级、句级对照、修改前后全文、摘要），原稿不改。
+- 修改已有文稿（润色、审校、改写、降 AI 率等）凡交付修改后文稿，须同时提供 `fangqiu_revision` 生成的六工作表 `.xlsx`（修订、段级、句级对照、修改前后全文、摘要），原稿不改。
 
 ### 2. 整理表格
 
-用 `/literature-table` 或直接要求整理表格。支持 `.docx/.docm/.xlsx/.xlsm/.csv/.tsv/.md/.txt` 和粘贴的 Markdown 表；旧 `.doc/.xls` 需另存为新格式。默认只去首尾空白、删全空行，去重、向下填充、缺失占位须明确启用；严格依据原表，缺失不补造，未缓存公式留空告警。整理/转换默认导出 `.xlsx` 到原表同目录或会话 `output/`；只保留表格数据，不保留复杂版式、图表、批注。
+用 `/fangqiu-table` 或直接要求整理表格。支持 `.docx/.docm/.xlsx/.xlsm/.csv/.tsv/.md/.txt` 和粘贴的 Markdown 表；旧 `.doc/.xls` 需另存为新格式。默认只去首尾空白、删全空行，去重、向下填充、缺失占位须明确启用；严格依据原表，缺失不补造，未缓存公式留空告警。整理/转换默认导出 `.xlsx` 到原表同目录或会话 `output/`；只保留表格数据，不保留复杂版式、图表、批注。
 
 ### 3. 五维评分与统计
 
 - 先建立评分会话，再由代码评分；五维为真实性/证据、逻辑、语言连贯与标点、体例、资料完备。可按文体选八档权重之一；未指定用通用档 30/25/20/15/10。
 - 非满分须给扣分原因，得分须有证据；提供原文时，证据引文会做逐字回对，对不上会被拒绝。红线可独立否决，满分也可能不通过；默认合格线 60，可自设。
 - 这仍是规则化辅助评分，不是独立第二模型盲评、事实核查或官方认证；全文质量与最终判断由人负责。
-- 统计与导出可生成带筛选、冻结、色阶、原生柱状图和相同分类纵向合并六表的 `.xlsx`；六表首列标签无论是否合并均统一居中，其余普通列保持左对齐；导出副本与评分提示使用中文弯引号并去掉汉字和数字间的多余空格，不改受评原文。会话可持久化并在重启后按摘要查看历史。这些排版与导出规则由代码中的同一数据源定义，并注入写作协议、设置说明、评分规则目录与 `literature_scoring action=rules` 返回；仅规范显示副本与新导出版式，不改原文、评分证据或统计口径。
+- 统计与导出可生成带筛选、冻结、色阶、原生柱状图和相同分类纵向合并六表的 `.xlsx`；六表首列标签无论是否合并均统一居中，其余普通列保持左对齐；导出副本与评分提示使用中文弯引号并去掉汉字和数字间的多余空格，不改受评原文。会话可持久化并在重启后按摘要查看历史。这些排版与导出规则由代码中的同一数据源定义，并注入写作协议、设置说明、评分规则目录与 `fangqiu_scoring action=rules` 返回；仅规范显示副本与新导出版式，不改原文、评分证据或统计口径。
 
 ### 4. 角度创新（默认关闭）
 
-开启后先声明偏离风险，再由 `literature_innovation` 每轮给候选与偏离度；候选由使用者明确选择（可自定义方向），不替使用者决定。多轮全败且使用者同意才可放宽门槛；成稿经 18 指标回滚评分，红灯须修订，黄/绿灯且完成 finalize 后才可导出，并附非正文质量风险说明。角度创新不保证新颖、正确或被采纳。
+开启后先声明偏离风险，再由 `fangqiu_innovation` 每轮给候选与偏离度；候选由使用者明确选择（可自定义方向），不替使用者决定。多轮全败且使用者同意才可放宽门槛；成稿经 18 指标回滚评分，红灯须修订，黄/绿灯且完成 finalize 后才可导出，并附非正文质量风险说明。角度创新不保证新颖、正确或被采纳。
 
 ### 5. 按逻辑模块生成
 
@@ -60,48 +60,48 @@ dsh-literature 是 DeepSeek Harness（DSH）的双板块写作工作台，提供
 
 ### 6. 信息与数据质量
 
-查询统计表、报表、纪要、碎片信息梳理等可用 `/literature-data` 或自动检测；按四类各 10 项逐项诚实评分，N/A 须说明，非满分须理由。默认合格线 80、每类最多三次（含首评）；未过线只重跑失败项或类别，用尽次数如实报告未达标。工具不自动清洗或造数，数据报表默认 Excel。
+查询统计表、报表、纪要、碎片信息梳理等可用 `/fangqiu-data` 或自动检测；按四类各 10 项逐项诚实评分，N/A 须说明，非满分须理由。默认合格线 80、每类最多三次（含首评）；未过线只重跑失败项或类别，用尽次数如实报告未达标。工具不自动清洗或造数，数据报表默认 Excel。
 
 ### 7. AI 率提示与自然化改写
 
-用 `/literature-ai` 或 `literature_ai_rate`。它是本地启发式估计而非官方检测；样本少于约 30 字置信度低。默认给出提示，使用者要求降低时才按协议做保守自然化改写并复测，目标数字优先，否则默认 `targetMax=10`；`autoReduceOnRequest=false` 时只提示不擅改。改写带修订对照输出，不保证通过第三方检测。
+用 `/fangqiu-ai` 或 `fangqiu_ai_rate`。它是本地启发式估计而非官方检测；样本少于约 30 字置信度低。默认给出提示，使用者要求降低时才按协议做保守自然化改写并复测，目标数字优先，否则默认 `targetMax=10`；`autoReduceOnRequest=false` 时只提示不擅改。改写带修订对照输出，不保证通过第三方检测。
 
 ### 8. 调研资料、复核、报告、记忆
 
-- 调研：`/literature-research` 或 `literature_research` 查看 OCR、图像识别、录音转写、多文件批读的前置条件与限制，可导出规则 Word；`inspect_files` 仅预检，不代表已识别内容。
-- 复核/报告/记忆：`/literature-check` 列必须改/建议改/待考；`/literature-report` 默认交付 Word 报告；`/literature-memory` 归档以真实工具回执为准，没有可用记忆工具时只列待归档清单，不虚报写入。
-- 评分的命令行入口为 `/literature-score`，帮助为 `/literature-help`。
+- 调研：`/fangqiu-research` 或 `fangqiu_research` 查看 OCR、图像识别、录音转写、多文件批读的前置条件与限制，可导出规则 Word；`inspect_files` 仅预检，不代表已识别内容。
+- 复核/报告/记忆：`/fangqiu-check` 列必须改/建议改/待考；`/fangqiu-report` 默认交付 Word 报告；`/fangqiu-memory` 归档以真实工具回执为准，没有可用记忆工具时只列待归档清单，不虚报写入。
+- 评分的命令行入口为 `/fangqiu-score`，帮助为 `/fangqiu-help`。
 
 ## 五、命令与工具速查
 
-**11 条斜杠命令**：`/literature`、`/literature-help`、`/literature-score`、`/literature-check`、`/literature-report`、`/literature-memory`、`/literature-table`、`/literature-ai`、`/literature-innovation`、`/literature-data`、`/literature-research`。技能名 `literature-workflow`。
+**11 条斜杠命令**：`/fangqiu`、`/fangqiu-help`、`/fangqiu-score`、`/fangqiu-check`、`/fangqiu-report`、`/fangqiu-memory`、`/fangqiu-table`、`/fangqiu-ai`、`/fangqiu-innovation`、`/fangqiu-data`、`/fangqiu-research`。技能名 `fangqiu-workflow`。
 
 | 工具 | 主要用途 |
 | --- | --- |
-| `literature_run` | 读取协议与当前设置，识别模式并冻结本轮设置快照。 |
-| `literature_table` | 读取、整理、转换 Word/Excel/CSV/TSV/Markdown 表格。 |
-| `literature_document` | 将成稿排版为新建 `.docx`，支持通用/公文/学术预设并按门禁导出。 |
-| `literature_ai_rate` | 本地 AI 率启发式评估、自然化改写、复测与修订对照。 |
-| `literature_innovation` | 创新任务卡、候选偏离度评分、放宽、回滚、定稿。 |
-| `literature_data_quality` | 四类信息与数据质量规则、评分与状态。 |
-| `literature_generation` | 按逻辑模块生成、审阅、批准与整合。 |
-| `literature_revision` | 修改前后六表对照 Excel，不改原稿。 |
-| `literature_research` | 调研能力边界、文件预检、规则导出。 |
-| `literature_scoring` | 规则、预检、评分、状态、统计、历史与统计导出。 |
+| `fangqiu_run` | 读取协议与当前设置，识别模式并冻结本轮设置快照。 |
+| `fangqiu_table` | 读取、整理、转换 Word/Excel/CSV/TSV/Markdown 表格。 |
+| `fangqiu_document` | 将成稿排版为新建 `.docx`，支持通用/公文/学术预设并按门禁导出。 |
+| `fangqiu_ai_rate` | 本地 AI 率启发式评估、自然化改写、复测与修订对照。 |
+| `fangqiu_innovation` | 创新任务卡、候选偏离度评分、放宽、回滚、定稿。 |
+| `fangqiu_data_quality` | 四类信息与数据质量规则、评分与状态。 |
+| `fangqiu_generation` | 按逻辑模块生成、审阅、批准与整合。 |
+| `fangqiu_revision` | 修改前后六表对照 Excel，不改原稿。 |
+| `fangqiu_research` | 调研能力边界、文件预检、规则导出。 |
+| `fangqiu_scoring` | 规则、预检、评分、状态、统计、历史与统计导出。 |
 
 ## 六、交付文件、覆盖与数据位置
 
-- **路径边界**：`literature_table`、`literature_document`、`literature_revision`、`literature_research`、`literature_scoring` 的文件输入/输出均须是当前会话工作目录内的相对路径；可先切换到目标工作目录，不传绝对路径、UNC、`..` 穿越、备用数据流或经链接逃出工作区的路径。工具调用须带有有效的会话工作目录上下文，独立脚本/宿主集成缺此上下文会收到明确错误。
+- **路径边界**：`fangqiu_table`、`fangqiu_document`、`fangqiu_revision`、`fangqiu_research`、`fangqiu_scoring` 的文件输入/输出均须是当前会话工作目录内的相对路径；可先切换到目标工作目录，不传绝对路径、UNC、`..` 穿越、备用数据流或经链接逃出工作区的路径。工具调用须带有有效的会话工作目录上下文，独立脚本/宿主集成缺此上下文会收到明确错误。
 - **默认输出**：文书/报告默认 `output/<标题>.docx`；表格整理/转换本地输入默认同目录 `<原名>-整理.xlsx` 或 `<原名>-转换.xlsx`，粘贴表默认 `output/`；修订对照默认 `<标题>-修改对照.xlsx`。同名隐式输出自动避让（并发时用独占创建争夺文件名），不覆盖。
 - **显式覆盖**：默认拒绝覆盖已有文件；只有使用者明确确认后才由调用方传 `allowOverwrite: true` 并指定工作区内目标路径，工具先写同目录不重名的 `.bak-<时间戳>`（必要时带递增后缀）备份，再以临时文件原子替换。并发写入同一路径会排队，备份各自保留；不要删除备份直到确认新文件可用。
 - **读取与导出防护**：OOXML/ZIP 解析限制输入体积、条目数量、单/总解压大小与压缩比，并校验解压长度和 CRC32；损坏、加密或结构可疑的文件报错而不静默截断。CSV 导出默认对以 `= + - @` 等开头或带前导空白、制表、换行等可触发公式的文本加单引号中和，防止表格软件执行不可信公式；需要保留原值时可由开发者在 `rowsToCsv` 显式传 `neutralizeFormulas: false`，自行承担风险。
-- **会话存储**：三类会话默认在 `$DSH_HOME/dsh-literature/sessions.json`（未设 `DSH_HOME` 时为 `~/.dsh/dsh-literature/sessions.json`），可用 `DSH_LITERATURE_SESSIONS_FILE` 改位置；每类默认最多留 100 个，损坏文件保留并备份。可能含原文，属本地明文，注意隐私。
+- **会话存储**：三类会话默认在 `$DSH_HOME/dsh-fangqiu-forge/sessions.json`（未设 `DSH_HOME` 时为 `~/.dsh/dsh-fangqiu-forge/sessions.json`），可用 `DSH_FANGQIU_SESSIONS_FILE` 改位置；未显式覆盖且新路径无文件时，会只读载入旧版 `$DSH_HOME/dsh-literature/sessions.json`，保存时写入新路径、不删除旧文件。每类默认最多留 100 个，损坏文件保留并备份。可能含原文，属本地明文，注意隐私。
 - **Word 版式提醒**：`official`/`academic`/`general` 预设控制版式，正文样式与学术摘要采用标准左对齐，避免旧版两端对齐在 Word 兼容模式下拉宽字距（新导出生效，旧文件不自动改写）；目录和页码是 Word 域，打开后需更新域，字体依赖本机安装。导出返回的兼容性结果是静态 OOXML 检查，不等于自己的文档已在 Word/WPS/Excel 中验收；2026-12-24 的合成夹具实开结果与限制见[实开验证记录](../reports/2026-12-24-office-wps-live-validation.md)。
 
 ## 七、版本不兼容与故障排查
 
 1. **插件未出现或被禁用**：先核对 DSH 是否为 `0.3.0-rc.5` 或声明范围内版本、插件是否已启用、是否更新后未重载。rc.4 与 rc.3 被默认拒绝属于预期，不应把强制豁免当作适配或兼容修复；如仍要在非生产副本尝试 rc.3，先读[使用协议第五节](USAGE_AGREEMENT.md#dsh-version-policy)并由本人通过 DSH 官方机制授精确版本风险豁免，同时备份。低于 rc.3 请更新 DSH。
-2. **界面像旧版或工具参数不生效**：用 `literature_scoring action=rules` 看 `runtime.packageVersion` 与 `runtime.contract`。本次规则同步为 0.5.2，新指纹的 `runtime.contract` 以 `+export-typography` 结尾，`runtime.features` 含 `export-typography`、`rule-sync`；缺少这些标记说明宿主仍加载旧模块。重载插件并刷新页面；Host 缓存旧模块时需重启 DSH。重载后新的写作协议与 `rules` 响应才带同步规则，旧导出文件不追溯改写。
+2. **界面像旧版或工具参数不生效**：用 `fangqiu_scoring action=rules` 看 `runtime.packageVersion` 与 `runtime.contract`。当前版本为 0.6.0，新指纹的 `runtime.contract` 以 `+export-typography` 结尾，`runtime.features` 含 `export-typography`、`rule-sync`；缺少这些标记说明宿主仍加载旧模块。重载插件并刷新页面；Host 缓存旧模块时需重启 DSH。重载后新的写作协议与 `rules` 响应才带同步规则，旧导出文件不追溯改写。
 3. **报错或生成不完整**：保留错误消息、输入文件副本、当前版本和输出路径，不要反复覆盖原件；先回到声明支持环境的新副本复现，再决定是否报告。强制豁免环境的故障不在支持承诺内。
-4. **文件报错**：若提示仅允许会话工作目录内的相对路径、缺少会话目录或拒绝链接，请确认调用上下文和相对路径（不是文件不存在就绕过限制）。若提示 ZIP/OOXML 加密、条目超限、压缩比异常或 CRC/长度校验失败，先检查文件来源与完整性，不要用改名或跳过校验规避；CSV 公式中和无法确认时可用 `literature_table action=read` 只读查看原表。若提示 Word/Excel 表格超过可安全解析上限（最多 50000 行、Word 2000 列 / Excel 2001 列、合计 1000000 个网格单元），说明该文件超出当前读取资源边界，请先拆分原文件；不要通过压缩包改写或绕过检查。
+4. **文件报错**：若提示仅允许会话工作目录内的相对路径、缺少会话目录或拒绝链接，请确认调用上下文和相对路径（不是文件不存在就绕过限制）。若提示 ZIP/OOXML 加密、条目超限、压缩比异常或 CRC/长度校验失败，先检查文件来源与完整性，不要用改名或跳过校验规避；CSV 公式中和无法确认时可用 `fangqiu_table action=read` 只读查看原表。若提示 Word/Excel 表格超过可安全解析上限（最多 50000 行、Word 2000 列 / Excel 2001 列、合计 1000000 个网格单元），说明该文件超出当前读取资源边界，请先拆分原文件；不要通过压缩包改写或绕过检查。
 5. **需要更多细节**：安装与功能全表见 [README](../README.md)，版本变更见 [CHANGELOG](../CHANGELOG.md)，执行规则见[提示词协议](PROMPT_PROTOCOL.md)，风险与责任见[使用协议](USAGE_AGREEMENT.md)。

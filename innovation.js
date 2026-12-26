@@ -84,7 +84,7 @@ export class InnovationManager {
   }
   get(sessionId) {
     const s = this.sessions.get(sessionId)
-    if (!s) throw new Error('角度创新会话不存在或已过期：请先用 literature_run（开启角度创新模式）或 literature_innovation action=start 开始。')
+    if (!s) throw new Error('角度创新会话不存在或已过期：请先用 fangqiu_run（开启角度创新模式）或 fangqiu_innovation action=start 开始。')
     return s
   }
   latestForRun(runId) { for (const s of [...this.sessions.values()].reverse()) if (s.runId === runId) return s; return null }
@@ -149,7 +149,7 @@ export class InnovationManager {
     }
     if (s.relaxedOffer && !selected.custom) selected.warning = '该候选是在用户同意放宽后提供的不合格选项；请保留其不合格原因与警告。'
     s.selected = selected; s.state = 'selected'; s.revision++
-    return { ...this.view(s), nextAction: 'write_then_rollback', message: '已记录用户选择的主旨/论点。现在按所选主旨与当前任务设置撰写完整文章；完成后必须调用 literature_innovation action=rollback 对全文回滚评分。红灯须按建议修订并复评；绿灯或黄灯才可交付（黄灯需附低分项警告）。' }
+    return { ...this.view(s), nextAction: 'write_then_rollback', message: '已记录用户选择的主旨/论点。现在按所选主旨与当前任务设置撰写完整文章；完成后必须调用 fangqiu_innovation action=rollback 对全文回滚评分。红灯须按建议修订并复评；绿灯或黄灯才可交付（黄灯需附低分项警告）。' }
   }
   recordRollback(sessionId, result) {
     const s = this.get(sessionId)
@@ -178,7 +178,7 @@ export class InnovationManager {
     const appendix = lines.join('\n')
     const finalMarkdown = String(finalText || '').replace(/\s+$/, '') + '\n\n---\n\n' + appendix + '\n'
     s.state = 'delivered'; s.finalMarkdown = finalMarkdown; s.revision++
-    return { sessionId: s.id, ok: true, verdict: rb.verdict, rollback: clone(rb), selected: clone(s.selected), ai: { score: ai.score, level: ai.level, confidence: ai.confidence, disclaimer: ai.disclaimer, reasons: ai.reasons }, riskNotice: INNOVATION_RISK_NOTICE, appendix, finalMarkdown, message: '回滚最新结果不是红灯，可交付。默认导出时把 finalMarkdown 完整传给 literature_document，并传 innovationSessionId；对话中附简版最后一次回滚评分、风险提示与AI率。' }
+    return { sessionId: s.id, ok: true, verdict: rb.verdict, rollback: clone(rb), selected: clone(s.selected), ai: { score: ai.score, level: ai.level, confidence: ai.confidence, disclaimer: ai.disclaimer, reasons: ai.reasons }, riskNotice: INNOVATION_RISK_NOTICE, appendix, finalMarkdown, message: '回滚最新结果不是红灯，可交付。默认导出时把 finalMarkdown 完整传给 fangqiu_document，并传 innovationSessionId；对话中附简版最后一次回滚评分、风险提示与AI率。' }
   }
 }
 /** 回滚评分表：18指标、三档通过线、红线与证据约束。 */

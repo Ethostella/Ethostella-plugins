@@ -1,22 +1,22 @@
 /**
- * 文书工作（dsh-literature）的意图自动检测。
+ * 文书工作（dsh-fangqiu-forge）的意图自动检测。
  * 显式命令或显式 mode 优先；自然语言仅做低风险写作意图路由。
  */
 export const MODES = Object.freeze(['task', 'report', 'score', 'check', 'memory', 'help', 'table', 'ai', 'settings', 'innovation', 'data', 'research'])
 
 const EXPLICIT = [
-  ['research', /(?:执行|运行|使用)\s*(?:\/literature-research|literature-research|调研条件指令)/i],
-  ['innovation', /(?:执行|运行|使用)\s*(?:\/literature-innovation|literature-innovation|角度创新指令)/i],
-  ['data', /(?:执行|运行|使用)\s*(?:\/literature-data|literature-data|数据整理指令|数据质量指令)/i],
-  ['report', /(?:执行|运行|使用)\s*(?:\/literature-report|literature-report|文书报告指令|撰写报告指令)/i],
-  ['score', /(?:执行|运行|使用)\s*(?:\/literature-score|literature-score|文书评分指令|评分指令)/i],
-  ['check', /(?:执行|运行|使用)\s*(?:\/literature-check|literature-check|文书复核指令)/i],
-  ['memory', /(?:执行|运行|使用)\s*(?:\/literature-memory|literature-memory|文书归档指令)/i],
-  ['table', /(?:执行|运行|使用)\s*(?:\/literature-table|literature-table|表格整理指令)/i],
-  ['ai', /(?:执行|运行|使用)\s*(?:\/literature-ai|literature-ai|AI率指令|查AI率指令)/i],
-  ['help', /(?:执行|运行|使用)\s*(?:\/literature-help|literature-help|文书帮助指令)/i],
+  ['research', /(?:执行|运行|使用)\s*(?:\/fangqiu-research|fangqiu-research|调研条件指令)/i],
+  ['innovation', /(?:执行|运行|使用)\s*(?:\/fangqiu-innovation|fangqiu-innovation|角度创新指令)/i],
+  ['data', /(?:执行|运行|使用)\s*(?:\/fangqiu-data|fangqiu-data|数据整理指令|数据质量指令)/i],
+  ['report', /(?:执行|运行|使用)\s*(?:\/fangqiu-report|fangqiu-report|文书报告指令|撰写报告指令)/i],
+  ['score', /(?:执行|运行|使用)\s*(?:\/fangqiu-score|fangqiu-score|文书评分指令|评分指令)/i],
+  ['check', /(?:执行|运行|使用)\s*(?:\/fangqiu-check|fangqiu-check|文书复核指令)/i],
+  ['memory', /(?:执行|运行|使用)\s*(?:\/fangqiu-memory|fangqiu-memory|文书归档指令)/i],
+  ['table', /(?:执行|运行|使用)\s*(?:\/fangqiu-table|fangqiu-table|表格整理指令)/i],
+  ['ai', /(?:执行|运行|使用)\s*(?:\/fangqiu-ai|fangqiu-ai|AI率指令|查AI率指令)/i],
+  ['help', /(?:执行|运行|使用)\s*(?:\/fangqiu-help|fangqiu-help|文书帮助指令)/i],
   ['settings', /(?:查看|读取)\s*(?:当前)?(?:文书设置|文学设置)/],
-  ['task', /(?:执行|运行|使用)\s*(?:\/literature|literature)(?![-a-z])/i],
+  ['task', /(?:执行|运行|使用)\s*(?:\/fangqiu|fangqiu)(?![-a-z])/i],
 ]
 
 export function detectMode(text) {

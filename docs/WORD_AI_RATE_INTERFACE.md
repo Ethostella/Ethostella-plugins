@@ -23,7 +23,7 @@ export function applyWordRules(text, spec)
 // 返回 { text, applied: string[], warnings: string[], interfaceVersion }
 ```
 
-工具：`literature_ai_rate({ action: 'apply_word_rules', text, wordSpec, targetMax? })`。应用后会复测并返回 notice。未提供 `wordSpec` 不改变文本，不代表已按条例条款逐条自动执行。
+工具：`fangqiu_ai_rate({ action: 'apply_word_rules', text, wordSpec, targetMax? })`。应用后会复测并返回 notice。未提供 `wordSpec` 不改变文本，不代表已按条例条款逐条自动执行。
 
 ## 3. wordSpec 结构（草案）
 

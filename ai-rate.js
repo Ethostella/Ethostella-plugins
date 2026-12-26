@@ -3,7 +3,7 @@
  * 重要：这里不是知网、维普、Turnitin 等第三方检测器，不训练、不联网；分数只是可解释的文本特征估计。
  * 外部 Word 规范通过 applyWordRules 适配器预留接口，见 docs/WORD_AI_RATE_INTERFACE.md。
  */
-export const AI_RATE_ENGINE = 'dsh-literature-local-heuristic-v1'
+export const AI_RATE_ENGINE = 'dsh-fangqiu-local-heuristic-v1'
 export const AI_RATE_DISCLAIMER = '本地启发式估计，非第三方官方检测'
 export const WORD_RULES_INTERFACE_VERSION = '0.1-draft'
 

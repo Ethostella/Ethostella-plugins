@@ -1,4 +1,4 @@
-// 回归：AI率humanize带runId的返回契约，以及 literature_scoring 的实时契约标记与功能。
+// 回归：AI率humanize带runId的返回契约，以及 fangqiu_scoring 的实时契约标记与功能。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, readdir, stat, rm, writeFile } from 'node:fs/promises'
@@ -9,8 +9,8 @@ import { apply } from '../index.js'
 import { readTableFile } from '../table-io.js'
 import { SCORING_RUNTIME } from '../scoring-tool.js'
 
-const STORE_DIR = join(tmpdir(), 'dsh-literature-regressions-' + process.pid + '-' + Date.now())
-process.env.DSH_LITERATURE_SESSIONS_FILE = join(STORE_DIR, 'sessions.json')
+const STORE_DIR = join(tmpdir(), 'dsh-fangqiu-regressions-' + process.pid + '-' + Date.now())
+process.env.DSH_FANGQIU_SESSIONS_FILE = join(STORE_DIR, 'sessions.json')
 process.on('exit', () => { try { rmSync(STORE_DIR, { recursive: true, force: true }) } catch {} })
 
 function mount(config = {}) {
@@ -51,12 +51,12 @@ function cwdExec(cwd) {
   return { agent: { session: undefined, ctx: { get: key => key === 'workingDirectory' ? { get: () => cwd } : undefined } } }
 }
 
-test('literature_ai_rate humanize 带 runId：revision 通过输出 schema，文本可用且只写一份对照表', async () => {
+test('fangqiu_ai_rate humanize 带 runId：revision 通过输出 schema，文本可用且只写一份对照表', async () => {
   const work = await mkdtemp(join(tmpdir(), 'lit-ai-runid-'))
   try {
     const m = mount({ aiRate: { showHint: true, targetMax: 10, autoReduceOnRequest: true } })
-    const ai = m.tool('literature_ai_rate')
-    const run = await m.tool('literature_run').execute({ task: '把这段话改写一下，降低AI率', mode: 'ai' })
+    const ai = m.tool('fangqiu_ai_rate')
+    const run = await m.tool('fangqiu_run').execute({ task: '把这段话改写一下，降低AI率', mode: 'ai' })
     assert.equal(run.mode, 'ai')
     assert.match(run.runId, /^run-/)
     const template = '随着时代的发展，数字化已经成为重要趋势。首先，我们要提高认识。其次，要加强协作。最后，要落实责任。综上所述，这项工作意义重大，我们要高度重视，共同推动。总而言之，只有多维度发力，才能为发展注入新动能。'
@@ -91,9 +91,9 @@ test('revision 写盘失败时仅返回 error，仍通过输出 schema 且不伪
   const work = await mkdtemp(join(tmpdir(), 'lit-ai-runid-fail-'))
   try {
     const m = mount({ aiRate: { showHint: true, targetMax: 10, autoReduceOnRequest: true } })
-    const ai = m.tool('literature_ai_rate')
+    const ai = m.tool('fangqiu_ai_rate')
     await writeFile(join(work, 'output'), '以同名文件阻塞 output 目录创建')
-    const run = await m.tool('literature_run').execute({ task: '降低AI率', mode: 'ai' })
+    const run = await m.tool('fangqiu_run').execute({ task: '降低AI率', mode: 'ai' })
     const template = '随着时代的发展，数字化已经成为重要趋势。首先，我们要提高认识。其次，要加强协作。最后，要落实责任。综上所述，这项工作意义重大，我们要高度重视，共同推动。总而言之，只有多维度发力，才能为发展注入新动能。'
     const h = await ai.execute({ action: 'humanize', text: template, runId: run.runId }, cwdExec(work))
     assert.equal(h.ok, true, h.error)
@@ -115,17 +115,17 @@ function argumentFull() {
   }
 }
 
-test('literature_scoring 工具契约：携带运行时版本标记，rules/precheck/history/分档评分/引文回对均可用', async () => {
+test('fangqiu_scoring 工具契约：携带运行时版本标记，rules/precheck/history/分档评分/引文回对均可用', async () => {
   const work = await mkdtemp(join(tmpdir(), 'lit-scoring-regression-'))
   try {
     const m = mount()
-    const tool = m.tool('literature_scoring')
+    const tool = m.tool('fangqiu_scoring')
     const exec = cwdExec(work)
     assert.deepEqual(tool.parameters.properties.action.enum, [...SCORING_RUNTIME.actions])
     const rules = await tool.execute({ action: 'rules' }, exec)
     assert.equal(rules.ok, true, rules.error)
     assert.deepEqual(rules.runtime, SCORING_RUNTIME)
-    assert.equal(rules.runtime.packageVersion, '0.5.2')
+    assert.equal(rules.runtime.packageVersion, '0.6.0')
     assert.equal(rules.catalog.fiveDimension.genreProfiles.argument.max.logic, 28)
     assert.equal(rules.catalog.fiveDimension.genreProfiles.general.max.evidence, 30)
     assert.match(rules.markdown, /分文体|议论文/)
@@ -158,6 +158,6 @@ test('literature_scoring 工具契约：携带运行时版本标记，rules/prec
     assert.equal(history.sessions.some(s => s.sessionId === started.sessionId), true)
     assert.deepEqual(history.runtime, SCORING_RUNTIME)
     assert.equal(history.persistence.enabled, true)
-    assert.equal(history.persistence.path, process.env.DSH_LITERATURE_SESSIONS_FILE)
+    assert.equal(history.persistence.path, process.env.DSH_FANGQIU_SESSIONS_FILE)
   } finally { await rm(work, { recursive: true, force: true }) }
 })

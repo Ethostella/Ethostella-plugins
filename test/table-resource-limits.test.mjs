@@ -57,9 +57,9 @@ test('二轮安全/XLSX：稀疏行列坐标受行列与物化总量约束，正
   assert.equal(wide.length, 1); assert.equal(wide[0].length, XLSX_READ_LIMITS.maxColumns); assert.equal(wide[0][0], '首'); assert.equal(wide[0][XLSX_READ_LIMITS.maxColumns - 1], '末')
 })
 
-test('二轮安全/工具层：literature_table 读取两个放大夹具均返回明确上限错误而不崩溃，正常文件可读', async () => {
+test('二轮安全/工具层：fangqiu_table 读取两个放大夹具均返回明确上限错误而不崩溃，正常文件可读', async () => {
   const tools = new Map(); registerTableTool({ tools: { register(t) { tools.set(t.name, t) } } }, () => ({}), null)
-  const tool = tools.get('literature_table')
+  const tool = tools.get('fangqiu_table')
   assert.ok(tool)
   const ws = await mkdtemp(join(tmpdir(), 'lit-table-limits-'))
   const exec = { agent: { session: { cwd: ws }, ctx: { get(name) { return name === 'workingDirectory' ? { get: () => ws } : undefined } } } }
