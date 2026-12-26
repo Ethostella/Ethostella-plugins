@@ -5,7 +5,7 @@
 当前版本：**0.6.0**。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。界面主题仍是文书工作：左侧入口叫“文书设置”，面板可显示“文书工作 v0.6.0”。
 
 - **独立仓库（0.6.0 起）**：[Ethostella/dsh-fangqiu-forge](https://github.com/Ethostella/dsh-fangqiu-forge) · [问题与建议](https://github.com/Ethostella/dsh-fangqiu-forge/issues)
-- **npm 新包（0.6.0 起）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。安装：`npm install dsh-fangqiu-forge@0.6.0 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。
+- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.0，注册表 `latest=0.6.0`；安装：`npm install dsh-fangqiu-forge@0.6.0 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.0 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)。**发布完成不等于当前已打开的 DSH 进程已重载到 0.6.0**。
 - **旧包与旧仓库**：`dsh-literature` 的 0.5.2 及更早发布保持不动，不追改、不重发；旧 monorepo `Ethostella-plugins` 不再承载插件开发。历史记录中的旧名是当时的真实名称。
 
 ## 开发原因

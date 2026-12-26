@@ -14,6 +14,13 @@
 - **不兼容与操作**：外部集成须改用新工具名、新命令、新技能名与新表单 ID，不保留旧别名；升级后需重载插件或重启 DSH，旧缓存进程可能仍响应旧工具。新 npm 包首次发布、GitHub 独立仓库与扁平化迁移状态、最终测试/哈希/归档核验以本次发布的回执与提交为准。
 - **发布前自动验证**：最终本地源码在 Node `v24.22.3` 与临时 Node `v22.24.0` 下均为 **123/123 通过，0 失败**（新增 4 项迁移/身份/说明回归）；`client.js` 连续两次重建哈希一致，磁盘 210676 bytes、SHA-256 `6954ca38103d0e67ad019bcab07f3ce0ebb0c3fd4d272af0a9caeab3180da0b5`；官方 npm registry 依赖审计 0 已知漏洞；`npm pack --dry-run --json --ignore-scripts` 候选 85 文件、归档 510134 bytes。旧会话只读迁移与边界、说明和构建口径见[0.6.0 改名迁移与发布前验证记录](reports/2026-12-26-fangqiu-rename-verification-0.6.0.md)。**本版未做真实 DSH 重载、Office/WPS 实开或第三方盲评**；发布后回执另记。
 
+### npm 0.6.0 正式发布与完整性回执（2026-12-26，不改变已分发内容）
+
+- **已真实发布**：`dsh-fangqiu-forge@0.6.0`（MIT，Ethostella）已上传官方 npm，最终回读 `dist-tags.latest=0.6.0`，注册表 `time["0.6.0"]=2026-12-26T08:51:19.299Z`（UTC+8 为 16:51:19）。官方 tarball 无需认证下载成功，为 **510134 bytes**、解包 **85** 个文件；独立复算 SHA-1 `eb8d1dec98d6a7255279f8fd71caeb1f98d17c21`、SHA-256 `f4f5df4c5a9c29ca8f498c04ead754639b6855b95f665c973926785898299318`、SHA-512 Base64 均与注册表 `dist` 一致，且官方下载与本地打包归档逐字节相同。解包后 `client.js` 为 210676 bytes、SHA-256 `6954ca38103d0e67ad019bcab07f3ce0ebb0c3fd4d272af0a9caeab3180da0b5`，与源码重建产物一致。完整过程、官方 `0.0.0-stage` 占位记录、安装与测试口径见 [0.6.0 npm 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)。
+- **安装与测试**：在隔离目录按名安装 `dsh-fangqiu-forge@0.6.0` 成功，`npm ls` 回读准确版本并解析 peer 依赖；从安装目录实际加载配置、版本、评分、入口模块成功。官方安装包原样跑测试为 **121/123 通过、2 失败**，两项均因 npm 分发包不含 `package-lock.json`（缺发布文件断言与读取 ENOENT）；仅在隔离验证副本补入本次源码的锁文件后为 **123/123 通过、0 失败**。不改写原样结果，不声称发布包自带锁文件。
+- **GitHub 同步与云端回读**：插件历史由原 monorepo 扁平化迁移，正式源码提交 `f6dea4761b6620db0ad314478e56f4a94a52a314`（`release: rename plugin to dsh-fangqiu-forge 0.6.0`）已推送到独立仓库 `Ethostella/dsh-fangqiu-forge` 的 `main`。该提交触发的 `test` 工作流 [run 51923814271](https://github.com/Ethostella/dsh-fangqiu-forge/actions/runs/51923814271) 回读为 `completed/success`（未下载云端原始日志）。GitHub API 回读仓库根目录已是插件本身，无旧 `dsh-literature` 子目录。
+- **不可变快照与验证边界**：本节、README 发布状态与发布回执仅进入 GitHub 后续文档提交；已发布 tarball、运行时源码、客户端哈希与历史归档不因此改写，不重发 0.6.0。旧包 `dsh-literature` 的 0.5.2 及更早归档保持不动。发布与隔离自动验证不等于真实 DSH 窗口已重载到新版，也不等于在 0.6.0 上重做 Office/WPS 实开、第三方盲评或跨平台验收。
+
 ## 0.5.2 — 2026-12-26
 
 ### DSH 0.3.0-rc.5 适配与兼容基线调整
