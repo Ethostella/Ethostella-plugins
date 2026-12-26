@@ -39,7 +39,7 @@
 
 - `package.json` 增加公开仓库的 `repository`（含 `dsh-literature` 子目录）、`homepage` 与 `bugs` 元数据，版本仍为 0.5.0；公开源码以单插件子目录与插件索引 README 组织，保留远程初始提交历史。
 - 仓库级 CI 使用根工作流与子目录工作目录，修复仅把插件 `.github/workflows` 复制进子目录时 GitHub 不会识别的问题；本地发布一致性测试在 monorepo 暂存库优先验证生效的根工作流，独立包则验证包内工作流。
-- 2026-12-25 复跑测试、官方 npm 安全审计、确定性构建、实际打包归档解包回归与发布物扫描；解包回归曾暴露 Windows 临时目录清理偶发 ENOTEMPTY，为 `test/security-hardening.test.mjs` 的测试清理增加有界重试（不放宽断言、不改生产逻辑），全套件连续 10 次 105/105 通过。每项具体做法、结果与未能在本地完成的边界见 [发布前测试清单与执行记录](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。未推送、未重载真实宿主、未重做桌面 Office/WPS 实开、未实际运行 GitHub Actions。
+- 2026-12-25 复跑测试、官方 npm 安全审计、确定性构建、实际打包归档解包回归与发布物扫描；解包回归曾暴露 Windows 临时目录清理偶发 ENOTEMPTY，为 `test/security-hardening.test.mjs` 的测试清理增加有界重试（不放宽断言、不改生产逻辑），全套件连续 10 次 105/105 通过。每项具体做法、结果与未能在本地完成的边界见 [发布前测试清单与执行记录](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。截至2026-12-25未推送、未实际运行GitHub Actions（后续实跑结果见本节末尾；未重载真实宿主、未重做桌面 Office/WPS 实开）。
 
 ### 排版与导出可读性修复（2026-12-26，同一 0.5.0 版本）
 
@@ -54,6 +54,12 @@
 - **规则单一数据源**：`typography.js` 新增导出的冻结常量 `EXPORT_READABILITY_RULES` 与 `formatExportReadabilityRules()`，集中定义六条规则：Word三预设正文及学术摘要的标准左对齐与标题居中；评分统计六表同组纵向合并且不跨上级分组误并；六表首列含未合并单行标签也统一居中，其他普通列保持默认左对齐；中文展示副本的弯引号转换与汉字、阿拉伯数字间去空格；只规范输出副本、不改原文/证据/存储/调用方对象；保留筛选冻结色阶与原生图表、静态回读不等同真实Office实开。`mergeColumns` / `centerColumns` 仍是通用Excel导出的显式选项。
 - **真实运行时协议与设置同步**：`index.js` 的 `buildProtocol` 给写作与交付模式追加独立的「导出排版与可读性规则」块，`settings.js` 的 `formatSettings` 在设置说明末尾追加同源六条（保留用户既有设置数字空格字面）；`scoring.js` 的 `getScoringCatalog().exportReadability.rules` 引用同一冻结常量，`formatScoringRules` 追加第六节并规范化整段规则文本；`scoring-tool.js` 的 `SCORING_RUNTIME.contract` 加 `+export-typography`，`features` 增 `export-typography` 与 `rule-sync`，供 `literature_scoring action=rules` 核对宿主是否加载新版。协议、README、使用说明与技能说明同步。版本号仍为 0.5.0，无新增依赖；本轮未改面板渲染与 `client.js`。
 - **回归与边界**：新增 `test/runtime-rules-sync.test.mjs` 3项（规则唯一数据源与标签；协议各模式、设置说明、评分规则文本及冻结常量；真实注册的评分工具 `rules` 响应与运行时指纹）；更新 `release-consistency.test.mjs` 的指纹预期与 `scoring.test.mjs` 的目录键集合。磁盘源码语法检查7个修改文件通过，全套测试 **114 pass / 0 fail**。这些是磁盘源码和隔离调用的验证；未重载当前宿主，实时会话在重载/重启前仍可能返回旧版规则与旧指纹，不追溯改写旧导出、未重新实开 Office/WPS/Excel。
+
+### GitHub Actions 真实运行（2026-12-26，不改变功能与版本）
+
+- 修正版源码已提交为 `85ae0775f2fb6e01710051a381794b2e27208d68` 并真实推送到 `Ethostella/Ethostella-plugins` 的 `main`；此前 0.5.0 发布基线提交随之公开。推送后暂存工作树干净、本地 `main` 与 `origin/main` 同步。
+- [GitHub Actions run 51882683287](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51882683287) 的 `test` 作业在托管 `ubuntu-latest` runner 上于 2026-12-26 实际运行完成，`conclusion=success`；代码检出、Node 安装、锁文件依赖安装、全量测试、重建设置面板、核对已提交 `client.js`、打包内容检查和收尾步骤均为 `success`。原发布检查报告 M-04 关闭，执行边界与原始回执见 [真实推送与 Actions 实跑补记](reports/2026-12-25-release-test-checklist-and-upload-prep.md)。
+- 本地同提交用系统 npm/Node 24 实跑 **114/114 通过**；CI 云日志匿名下载被 403 拒绝，未读取云端测试原文或条数，不把本地条数写成云端日志。真实宿主重载、重载后新版 Word/WPS/Excel 实开、跨平台与正式 npm 发布仍未验证；本次仅确认公开源码推送与 CI 实跑。
 
 ## 0.4.4 — 2026-12-23
 

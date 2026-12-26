@@ -4,6 +4,8 @@
 发布目标：准备上传到公开仓库 Ethostella-plugins 的 dsh-literature 子目录  
 目标仓库：https://github.com/Ethostella/Ethostella-plugins
 
+> **2026-12-26 后续状态**：暂存提交已真实推送到 `main`，GitHub Actions 的 `test` 作业实际运行并成功，M-04 已关闭；证据与边界见文末「八、2026-12-26 真实推送与 GitHub Actions 实跑补记」。第二至七节保留 2026-12-25 准备时的原始记录，不代表当前仍处于未推送状态。
+
 ## 一、结论与边界
 
 - 本次可自动执行的发布前检查已补齐：105 项自动化测试在 Node 24 与 Node 22 均通过；官方 npm 漏洞源审计为 0 个已知漏洞；客户端产物可重复构建；GitHub Actions 配置通过 YAML 解析与结构断言。
@@ -78,7 +80,7 @@
 | M-01 | 真实 DSH 宿主加载升级 | 重载插件或重启 DSH，确认 0.5.0 被实际加载；打开「文书设置」，检查三页签、渐进折叠、保存后重开保留、重置、控制台无错误 | 本次未重载真实宿主；历史隔离静态预览与单元测试不等于已登录 GUI 验收 |
 | M-02 | 设置面板窄屏与键盘可达性 | 在真实 GUI 的普通/窄窗口检查无横向溢出、底部操作栏不挡内容、Tab 顺序、焦点可见、屏幕阅读器可识别控件 | 本次未做真实桌面人工/辅助技术测试，列发布后补验 |
 | M-03 | Office/WPS 实际渲染 | 分别导出通用版式与公文/学术预设 DOCX，以及评分统计 XLSX；用真实 Word/WPS 打开，检查字体回退、目录更新、分页、页码、图表显示、打印预览 | 本次未重做；XML/OOXML/回读测试保证结构与内容，不能证明各客户端排版像素 |
-| M-04 | GitHub Actions 实际运行 | 推送暂存提交或开 PR，在 GitHub 观察根工作流在 ubuntu-latest / Node 22 上执行安装、全测、构建、产物差异检查、npm pack 预览 | 待推送后执行；本地 YAML 解析和 Node 22 运行不能证明 Actions 服务端实际执行 |
+| M-04 | GitHub Actions 实际运行 | 推送暂存提交或开 PR，在 GitHub 观察根工作流在 ubuntu-latest / Node 22 上执行安装、全测、构建、产物差异检查、npm pack 预览 | **已于 2026-12-26 实际运行并通过**（run `51882683287`，`test` 作业全部步骤 success）；云端日志原文未下载，边界见第八节。 |
 | M-05 | 远端写入权限、保护与协作设置 | 已登录且获授权的账号执行推送或受保护分支 PR；检查仓库规则、是否允许直推、secret scanning、Actions 权限 | 非交互凭据不可用，写入权限未验证；匿名访问不能读取保护规则 |
 | M-06 | 从干净机器按公开说明安装 | 推送后由另一干净环境拉取仓库的 dsh-literature，npm ci、npm test、按 DSH 插件加载方式启用，完成一次真实文书工具调用 | 待公开上传后做；当前只证明暂存归档/克隆可独立测试 |
 | M-07 | 跨平台与大样本 | 在 Linux/macOS DSH 环境复测；用大文档、大表格与高并发保存验证内存、超时与浏览器响应 | 本次仅 Windows 环境；Node 22/24 逻辑测试不等于跨平台 GUI 烟测 |
@@ -90,3 +92,26 @@
 1. 本地内容与自动化检查：满足上传准备条件，暂存分支保留原远端历史，无凭据或密钥进入暂存文件。
 2. 远端仓库：已确认公开存在且默认分支为 main；由于当前环境无可用非交互登录，未执行真实上传，写权限与分支保护仍未核实。
 3. 下一步由拥有写权限的账号在已登录环境审阅本地提交、执行 git push；更新只涉及本插件源码、文档、测试、根说明与只读 CI，不触碰其他仓库或用户项目。真正推送、Actions 结果和真实宿主/Office 验收完成前，不应对外宣称「已发布并全平台验证」。
+
+## 八、2026-12-26 真实推送与 GitHub Actions 实跑补记
+
+本节追加于上述准备检查之后，`m03511` 的第三项测试对应原 M-04。
+
+### 8.1 同步源码与推送
+
+- 将最终插件源码镜像到暂存库的 `dsh-literature/` 后，Git 显示 17 个既有跟踪文件修改、3 个新增文件，即 `typography.js`、`test/runtime-rules-sync.test.mjs`、`test/typography-export.test.mjs`。
+- 提交 `85ae0775f2fb6e01710051a381794b2e27208d68`（`Fix bilingual typography exports and sync runtime rules`）创建后，暂存库 `main` 领先远端 2 个提交，工作树干净。推送前在该目录重跑 `npm test` 为 **114/114 通过**、`npm run build:client` 成功且重建 `client.js` 与提交内容无差异（SHA-256 `5f4750e65bcadfb78dcc03314567567aecc6123d21d2010739764859625ba940`）。
+- 本机直连 GitHub 超时且命令行没有可用凭据，因此使用桌面已登录的 GitHub Desktop：添加 `staging-repo` 为本地仓库、确认当前仓库为 `Ethostella-plugins` 的 `main` 且显示 2 个待推送提交，点击 **Push origin**。随后 `git status --short --branch` 显示 `## main...origin/main`，`git ls-remote origin refs/heads/main` 返回 `85ae0775f2fb6e01710051a381794b2e27208d68`。没有绕过凭据、修改远端保护规则或改写历史。
+
+### 8.2 Actions 实跑证据
+
+- 公开 API 读取提交 `85ae077` 的 workflow run：ID `51882683287`，名称 `test`，事件 `push`，attempt 1，`status=completed`，`conclusion=success`；创建时间 `2026-12-26T02:16:03Z`，更新时间 `2026-12-26T02:16:19Z`。运行页：[Actions run 51882683287](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51882683287)。
+- 该 run 有且仅有 1 个作业 `test`（ID `160405512954`），在托管 `ubuntu-latest` runner 上 `completed/success`，起止 `02:16:10Z`–`02:16:18Z`；作业页：[test job 160405512954](https://github.com/Ethostella/Ethostella-plugins/actions/runs/51882683287/job/160405512954)。
+- 作业步骤逐项 `success`：Set up job → actions/checkout → actions/setup-node → Install locked development dependencies → Run all test suites → Rebuild settings client from source → Verify committed client matches source → Check package contents → Post setup-node → Post checkout → Complete job。因此根工作流确实在 GitHub 托管环境执行了依赖安装、测试、重建、产物差异检查和打包预览，而不只是本地 YAML 校验通过。
+- 原始 API 回执保存在发布准备证据目录：`actions-run-51882683287.json`、`actions-jobs-51882683287.json`、`actions-check-runs-85ae077.json`。
+
+### 8.3 此次已关闭与仍未验证
+
+- **已关闭**：原 M-04。另实际观察到此登录账号能够向该仓库 `main` 推送，但只证明这一次成功；分支保护、协作者权限与其他账号权限未审计。
+- **未取得**：匿名下载 Actions 云日志被 GitHub 以 `Must have admin rights to Repository.` 拒绝（回执 `actions-logs-download-response.json`）。所以本节能确认 run/作业/各步骤 success，但不能引用云端日志中的具体测试条数或原始输出；本地同提交在 Node 24 实跑 114/114，工作流配置为 Node 22，两者不混写为云端日志。
+- **仍待人工/其他环境**：M-01 真实宿主重载后的新版设置与运行时、M-02 窄屏与辅助技术、M-03 重载后新导出在 Word/WPS/Excel 的真实打开、M-06 从干净机器按公开说明安装使用、M-07 跨平台/大样本、M-08 安全外延、M-09 npm 正式发布与标签。本次是公开源码推送及 CI 实跑验证，不等同于全平台发布或 Office 验收完成。
