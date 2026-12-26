@@ -1,6 +1,10 @@
 /** Word .docx 读写：直接解析/生成 WordprocessingML（OOXML），不依赖外部库。 */
 import { readZip, writeZip } from './zip.js'
 
+/** 读取表格时的物化上限：防止少量稀疏 XML 通过行/列跨度声明放大成超大二维矩阵。 */
+export const WORD_TABLE_READ_LIMITS = Object.freeze({ maxRows: 50000, maxColumns: 2000, maxCells: 1000000 })
+function wordTableLimitError() { return new Error(`Word 表格超过可安全解析上限（最多 ${WORD_TABLE_READ_LIMITS.maxRows} 行、${WORD_TABLE_READ_LIMITS.maxColumns} 列、${WORD_TABLE_READ_LIMITS.maxCells} 个网格单元），已停止读取`) }
+
 export function xmlEscape(value) {
   return String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
@@ -17,6 +21,7 @@ function attr(attrs, name) {
 export function parseWordXml(xml) {
   const tables = [], paragraphs = []
   let tblDepth = 0, currentTable = null, currentRow = null, currentCell = null, currentPara = null, inText = false, inTcPr = false
+  let rawRowWidth = 0, totalRawCells = 0, totalRawRows = 0, finishedGridCells = 0, currentTableStats = null
   const tokenRe = /<[^>]*>|[^<]+/g
   let m
   while ((m = tokenRe.exec(xml)) !== null) {
@@ -28,7 +33,11 @@ export function parseWordXml(xml) {
     const closing = tm[1] === '/', name = tm[2], attrs = tm[3] || '', selfClose = tm[4] === '/'
     if (name === 'w:t') { if (!closing && !selfClose) inText = true; else if (closing) inText = false; continue }
     if (name === 'w:tbl') {
-      if (!closing) { if (tblDepth === 0) { currentTable = { rows: [] }; tables.push(currentTable) } tblDepth++ } else if (tblDepth > 0) tblDepth--
+      if (!closing) { if (tblDepth === 0) { currentTable = { rows: [] }; currentTableStats = { rows: 0, maxWidth: 0 }; tables.push(currentTable) } tblDepth++ } else if (tblDepth > 0) {
+        // 每张表最终会按最宽行补齐；在行关闭时按 rows × maxWidth 预估并立即拒绝，不等到物化矩阵。
+        if (tblDepth === 1 && currentTable && currentTableStats) { const st = currentTableStats; finishedGridCells += st.rows * st.maxWidth; if (finishedGridCells > WORD_TABLE_READ_LIMITS.maxCells) throw wordTableLimitError() }
+        tblDepth--
+      }
       continue
     }
     if (tblDepth !== 1) {
@@ -39,10 +48,29 @@ export function parseWordXml(xml) {
       }
       continue
     }
-    if (name === 'w:tr') { if (!closing) currentRow = []; else if (currentRow) { if (currentTable) currentTable.rows.push(currentRow); currentRow = null } continue }
+    if (name === 'w:tr') {
+      if (!closing) { totalRawRows++; if (totalRawRows > WORD_TABLE_READ_LIMITS.maxRows) throw wordTableLimitError(); currentRow = []; rawRowWidth = 0 }
+      else if (currentRow) {
+        if (currentTable) {
+          const st = currentTableStats; if (!st) throw new Error('Word 表格状态缺失'); st.rows++; if (rawRowWidth > st.maxWidth) st.maxWidth = rawRowWidth
+          if (st.maxWidth > WORD_TABLE_READ_LIMITS.maxColumns || st.rows * st.maxWidth + finishedGridCells > WORD_TABLE_READ_LIMITS.maxCells) throw wordTableLimitError()
+          currentTable.rows.push(currentRow)
+        }
+        currentRow = null
+      }
+      continue
+    }
     if (name === 'w:tc') {
-      if (!closing) currentCell = { paragraphs: [], text: '', gridSpan: 1, vMerge: undefined }
-      else if (currentCell) { currentCell.text = currentCell.paragraphs.join('\n'); if (currentRow) currentRow.push(currentCell); currentCell = null }
+      if (!closing) { totalRawCells++; if (totalRawCells > WORD_TABLE_READ_LIMITS.maxCells) throw wordTableLimitError(); currentCell = { paragraphs: [], text: '', gridSpan: 1, vMerge: undefined } }
+      else if (currentCell) {
+        currentCell.text = currentCell.paragraphs.join('\n')
+        if (currentRow) {
+          const span = Math.max(1, Math.min(64, currentCell.gridSpan || 1)); rawRowWidth += span
+          if (rawRowWidth > WORD_TABLE_READ_LIMITS.maxColumns) throw wordTableLimitError()
+          currentRow.push(currentCell)
+        }
+        currentCell = null
+      }
       continue
     }
     if (name === 'w:tcPr') { if (!selfClose) inTcPr = !closing; continue }

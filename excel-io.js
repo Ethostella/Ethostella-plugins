@@ -3,6 +3,10 @@ import { readZip, writeZip } from './zip.js'
 import { xmlEscape, xmlDecode } from './word-io.js'
 import { posix } from 'node:path'
 
+/** 读取工作表时的物化上限：行数×列数×网格单元数均设上限，防止稀疏坐标声明放大成超大矩阵。 */
+export const XLSX_READ_LIMITS = Object.freeze({ maxRows: 50000, maxColumns: 2001, maxCells: 1000000 })
+function xlsxTableLimitError() { return new Error(`Excel 工作表超过可安全解析上限（最多 ${XLSX_READ_LIMITS.maxRows} 行、${XLSX_READ_LIMITS.maxColumns} 列、${XLSX_READ_LIMITS.maxCells} 个网格单元），已停止读取`) }
+
 function attrsOf(text) {
   const out = {}
   const re = /([A-Za-z0-9_:.\-]+)="([^"]*)"/g
@@ -83,7 +87,8 @@ function parseWorksheet(xml, shared, styles) {
     let rm, nextRow = 0
     while ((rm = rowRe.exec(sheetData[1])) !== null) {
       const ra = attrsOf(rm[1]); const rowIdx = ra.r ? Number(ra.r) - 1 : nextRow; nextRow = rowIdx + 1
-      if (!Number.isFinite(rowIdx) || rowIdx < 0 || rowIdx > 200000) continue
+      if (!Number.isSafeInteger(rowIdx) || rowIdx < 0) continue
+      if (rowIdx >= XLSX_READ_LIMITS.maxRows) throw xlsxTableLimitError()
       const rowMap = cellsByRow.get(rowIdx) || new Map(); cellsByRow.set(rowIdx, rowMap)
       let nextCol = 0
       const inner = rm[2] || ''
@@ -91,8 +96,10 @@ function parseWorksheet(xml, shared, styles) {
       let cm
       while ((cm = cellRe.exec(inner)) !== null) {
         const ca = attrsOf(cm[1])
-        let ci = ca.r ? colIndex(ca.r) : nextCol; if (ci < 0) ci = nextCol; nextCol = ci + 1
-        if (ci > 2000) continue
+        let ci = ca.r ? colIndex(ca.r) : nextCol; if (!Number.isSafeInteger(ci) || ci < 0) ci = nextCol; nextCol = ci + 1
+        if (ci >= XLSX_READ_LIMITS.maxColumns) throw xlsxTableLimitError()
+        const projectedCols = Math.max(maxCol, ci) + 1
+        if ((rowIdx + 1) * projectedCols > XLSX_READ_LIMITS.maxCells) throw xlsxTableLimitError()
         if (ci > maxCol) maxCol = ci
         const body = cm[2] || ''
         const type = ca.t || 'n'
