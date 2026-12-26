@@ -6,7 +6,7 @@
 
 **公开源码仓库**：[Ethostella-plugins](https://github.com/Ethostella/Ethostella-plugins) 的 `dsh-literature/` 子目录。仓库根 README 是插件索引，仓库根 `.github/workflows/test.yml` 是实际生效的 CI；[问题反馈](https://github.com/Ethostella/Ethostella-plugins/issues) 请使用仓库 Issues，勿附带密钥或真实私人文档。
 
-**npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**，当前修复版本 **0.5.1**（MIT），发布到官方 `https://registry.npmjs.org/`。安装当前版本用 `npm install dsh-literature@0.5.1 --save-exact`；下载完整性与来源以 npm 注册表回执为准。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
+**npm 正式发布**：包名 [`dsh-literature`](https://www.npmjs.com/package/dsh-literature)，首个公开版本 **0.5.0**，当前修复版本 **0.5.1**（MIT，已正式发布），发布到官方 `https://registry.npmjs.org/`。安装当前版本用 `npm install dsh-literature@0.5.1 --save-exact`；实际发布、归档哈希与[0.5.1 发布回执和完整性核验](reports/2026-12-26-npm-publish-receipt-0.5.1.md)一致。npm 安装只提供包文件，接入 DSH 仍需在匹配的 profile 中启用 bundle。
 
 **新使用者请先读**：[使用协议与风险告知](docs/USAGE_AGREEMENT.md)（用途边界、责任、数据隐私、停止适配 rc.3 与强制版本豁免风险）与[使用说明](docs/USER_GUIDE.md)（安装确认、设置、常见任务、命令工具与故障排查）。执行模型还须遵守[文书工作提示词协议](docs/PROMPT_PROTOCOL.md)。
 
@@ -196,6 +196,7 @@
 - 在已发布的 npm 0.5.0 之后的本地源码上确认两个本地解析资源耗尽问题：不可信 DOCX 表格可借 `gridSpan` 声明超宽首行并让每行补齐，XLSX 可用极端稀疏坐标要求分配约 4 亿槽的完整矩阵；受限内存探针分别复现进程 OOM（退出码 134）。这是完整性问题，不是已证实的越权或远程代码执行。
 - `word-io.js` 与 `excel-io.js` 在展开/物化前新增行列与合计网格单元上限，超限返回明确错误；新增资源上限及工具层回归。修复后原两个 PoC 均以明确上限错误退出（退出码 1），全量自动测试 **119/119 通过**（2026-12-26，系统 Node v24.22.1 自测）。修复、边界（含未测的 junction TOCTOU、未实机 Office）见[第二轮安全自测报告](reports/2026-12-26-security-hardening-round2.md)与[更新日志 0.5.1 条目](CHANGELOG.md)；实际发布回执、归档校验与云端 CI 结果见 [0.5.1 发布回执](reports/2026-12-26-npm-publish-receipt-0.5.1.md)。
 - **发布范围**：npm `0.5.0` 归档保持不可变，不重发旧版本；本轮修复进入 `0.5.1` 并同步到 GitHub 与 npm。使用者需实际安装新版并更新/重载插件才生效；未重载的旧进程仍可能运行 0.5.0。
+- **发布完成回执（2026-12-26）**：GitHub `main` 已同步，两份提交的托管 CI run `51893577042`、`51893633077` 均实际 `completed/success`；官方 npm `latest=0.5.1`，独立下载实测 509981 bytes、SHA-256 `e6406558c9faaf2311af4917085b0229220e99a3dc0fab8abcab689f5d5551ef`，与注册表完整性一致。官方归档原样解包为 117 通过、2 个缺仓库锁文件的发布自检失败；隔离副本补锁后 119/119，区分口径与证据见[发布回执](reports/2026-12-26-npm-publish-receipt-0.5.1.md)。
 
 ## 附：工作区配套——写作流程编排器（不随插件包发布）
 
