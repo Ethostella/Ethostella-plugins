@@ -12,7 +12,7 @@ const read = name => readFileSync(join(root, name), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 
 test('0.4.4 版本单一数据源：包、帮助、协议与评分运行时一致', async () => {
-  assert.equal(pkg.version, '0.6.2')
+  assert.equal(pkg.version, '0.6.3')
   const { PACKAGE_VERSION } = await import('../version.js')
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.ok(pkg.description.startsWith(`文书工作插件 ${pkg.version}：`), '包描述应声明当前版本')
@@ -56,7 +56,7 @@ test('0.4.4 产物与文档同步：设置面板、技能说明、README 与更�
 })
 
 test('0.5.2 兼容基线与使用者文档：rc.5 基线、停止适配 rc.4，rc.3 仅精确风险豁免可追溯', () => {
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.5 <0.4.0-0', '声明基线必须为 rc.5，rc.4 及更早和 0.4.x 不在声明范围')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.5 <0.4.0-0 || 0.4.0-rc.1', '声明基线必须为 rc.5；0.6.3 仅精确追加 0.4.0-rc.1，不泛化到整个 0.4.x')
   assert.equal(pkg.engines.node, '>=22')
   const agreement = read('docs/USAGE_AGREEMENT.md')
   const guide = read('docs/USER_GUIDE.md')
@@ -73,7 +73,7 @@ test('0.5.2 兼容基线与使用者文档：rc.5 基线、停止适配 rc.4，r
     assert.ok(readme.includes(link), 'README 应链接使用者文档: ' + link)
     assert.ok(skill.includes(link.replace('docs/', '../../docs/')), '技能说明应链接使用者文档: ' + link)
   }
-  assert.ok(readme.includes('`engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0`'), 'README 应写明当前兼容范围')
+  assert.ok(readme.includes('`engines.dsh` 为 `'+pkg.engines.dsh+'`'), 'README 应写明当前兼容范围')
   assert.ok(!/engines\.dsh` 为 `>=0\.3\.0-rc\.(?:3|4)/.test(readme), 'README 不得把旧的当前兼容范围写成现状')
   for (const phrase of ['自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配', '最低可尝试到 `0.3.0-rc.3`', '低于 rc.3 不支持', '不预置、不代授', '不会随插件或 DSH 升级继承', 'rc.3 不因豁免成为受支持']) {
     assert.ok(readme.includes(phrase), 'README 应写明 rc.5/rc.4/rc.3 政策: ' + phrase)
@@ -153,13 +153,13 @@ test('0.5.0 安全发布治理：锁定测试依赖、最小权限 CI、安全�
     ['docs/USAGE_AGREEMENT.md', ['工作区内读写与输出保护', 'NTFS 备用数据流', 'CRC32', '中和', '并发写入不会静默覆盖']],
     ['docs/USER_GUIDE.md', ['路径边界', 'allowOverwrite: true', 'CRC32', 'neutralizeFormulas: false']],
     ['docs/PROMPT_PROTOCOL.md', ['0.5.0 文件边界', '调用上下文', 'CRC32', '作为默认修复', '不覆盖']],
-    ['skills/fangqiu-workflow/SKILL.md', ['0.6.2', '使用协议', '使用说明']],
+    ['skills/fangqiu-workflow/SKILL.md', ['0.6.3', '使用协议', '使用说明']],
   ]) { const text = read(doc); for (const phrase of phrases) assert.ok(text.includes(phrase), doc + ' 缺少安全口径: ' + phrase) }
 })
 
 test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明与版本一致', () => {
   assert.equal(pkg.name, 'dsh-fangqiu-forge')
-  assert.equal(pkg.version, '0.6.2')
+  assert.equal(pkg.version, '0.6.3')
   assert.ok(!pkg.private, '公开 npm 包不得声明 private')
   assert.equal(pkg.license, 'MIT')
   assert.equal(pkg.author, 'Ethostella')
@@ -172,9 +172,13 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.equal(lock.packages[''].name, pkg.name)
   assert.equal(lock.packages[''].version, pkg.version)
   const readme = read('README.md')
-  assert.ok(readme.includes('npm install dsh-fangqiu-forge@' + pkg.version + ' --save-exact'), 'README 应写明当前精确版本的 npm 安装命令')
+  // 0.6.3 尚未发布：安装说明只能指向已发布的 0.6.2，并须明确区分本地工作区版本。
+  assert.ok(readme.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'), 'README 应保留 npm 已发布的 0.6.2 安装命令')
+  assert.ok(readme.includes('0.6.3 目前仅在本地工作区完成适配，尚未上传 npm'), 'README 应明确 0.6.3 尚未发布，不能把本地版本写成可安装的 npm 版本')
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
-  assert.ok(read('docs/USER_GUIDE.md').includes('npm install dsh-fangqiu-forge@' + pkg.version + ' --save-exact'), '使用说明应包含 npm 安装入口')
+  const guide = read('docs/USER_GUIDE.md')
+  assert.ok(guide.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'), '使用说明应保留已发布的 npm 安装入口')
+  assert.ok(guide.includes('0.6.3 仅在本地工作区完成适配，尚未上传 npm'), '使用说明应明确 0.6.3 尚未发布')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
 })
 

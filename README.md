@@ -2,10 +2,10 @@
 
 > **书生意气，挥斥方遒。** 一个为文职工作而生、也为认真写好每一篇文章而打磨的 DeepSeek Harness 双板块写作工作台。
 
-当前版本：**0.6.2**。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.2”）。
+当前版本：**0.6.3**（本地工作区适配版，尚未发布到 npm）。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.3”）。
 
 - **独立仓库（0.6.0 起）**：[Ethostella/dsh-fangqiu-forge](https://github.com/Ethostella/dsh-fangqiu-forge) · [问题与建议](https://github.com/Ethostella/dsh-fangqiu-forge/issues)
-- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.2，注册表 `latest=0.6.2`；安装：`npm install dsh-fangqiu-forge@0.6.2 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.2 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.2-publication-receipt.md)（[0.6.1 界面命名回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)、[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**发布完成不等于当前已打开的 DSH 进程已重载到 0.6.2**。
+- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.2，注册表 `latest=0.6.2`；安装：`npm install dsh-fangqiu-forge@0.6.2 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.2 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.2-publication-receipt.md)（[0.6.1 界面命名回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)、[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**0.6.3 目前仅在本地工作区完成适配，尚未上传 npm 或推送为新发布；截至 2026-12-27，npm 可安装的最新版仍是 0.6.2。此前 0.6.2 发布完成也不等于当前已打开的 DSH 进程已重载到 0.6.2；本地磁盘升到 0.6.3 同样不等于已登录宿主已加载该版。**
 - **旧包与旧仓库**：`dsh-literature` 的 0.5.2 及更早发布保持不动，不追改、不重发；旧 monorepo `Ethostella-plugins` 不再承载插件开发。历史记录中的旧名是当时的真实名称。
 
 ## 开发原因
@@ -22,7 +22,7 @@
 
 ## 一、兼容范围与从旧版迁移
 
-- `engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0`，最低声明基线 **DSH 0.3.0-rc.5**，上限排除 0.4.0-0 及以上。**自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配、回归测试、兼容修复或迁移，也不承诺其可加载或正常使用**；对 rc.3 的适配与支持此前自 0.4.4 起已停止。rc.3、rc.4 与 0.4.x 等范围外版本默认由宿主拒绝。声明支持不等于所有功能、主题或 Office 组合均已实机验收，边界见[使用协议](docs/USAGE_AGREEMENT.md)。
+- `engines.dsh` 为 `>=0.3.0-rc.5 <0.4.0-0 || 0.4.0-rc.1`：保留 **DSH 0.3.0-rc.5** 基线与 0.3.x 兼容区间，**0.6.3 仅新增对 DSH 0.4.0-rc.1 的定向适配**。`0.4.0-rc.1` 是精确版本，不包含 0.4.0 正式版或其他 0.4.x 预发布版，不代表对整个 0.4.x 系列作兼容承诺。**自 0.5.2 起不再为 DSH 0.3.0-rc.4 做适配、回归测试、兼容修复或迁移，也不承诺其可加载或正常使用**；对 rc.3 的适配与支持此前自 0.4.4 起已停止。rc.3、rc.4、其他 0.4.x 版本与 0.5.0 及以上等范围外版本默认由宿主拒绝。声明支持不等于所有功能、主题或 Office 组合均已实机验收，边界见[使用协议](docs/USAGE_AGREEMENT.md)。
 - **强制版本豁免不是修复**：rc.3 仅风险自担，最低可尝试到 `0.3.0-rc.3`，低于 rc.3 不支持并请升级 DSH。插件不预置、不代授、不自动申请或绕过豁免；如使用者本人仍要在 rc.3 上尝试，须通过已安装相应插件版本的 profile 的宿主官方界面或 CLI，在明确风险告知后授予精确的 `dsh-fangqiu-forge@版本` → `0.3.0-rc.3` 的豁免，它不会随插件或 DSH 升级继承。**rc.3 不因豁免成为受支持、已适配或需修复的环境**；可能发生加载失败、工具 schema 被拒绝、导出或会话持久化失败、数据损坏或丢失、宿主不稳定，风险自担。尝试前请备份 profile、插件配置、会话存储与重要输出。
 - **0.6.0 改名迁移清单**：
 
