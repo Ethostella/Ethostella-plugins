@@ -28,7 +28,7 @@ test('0.6.3 仅精确追加 0.4.0-rc.1：包、锁与运行时版本一致，不
   assert.ok(pkg.description.includes('自 0.5.2 起不再为 rc.4 适配'))
 })
 
-test('0.6.3 说明书与政策同步精确范围、历史政策及未发布事实', () => {
+test('0.6.3 说明书与政策同步精确范围、历史政策及已同步源码但未发布 npm 的状态', () => {
   const readme = read('README.md')
   const guide = read('docs/USER_GUIDE.md')
   const agreement = read('docs/USAGE_AGREEMENT.md')
@@ -50,8 +50,9 @@ test('0.6.3 说明书与政策同步精确范围、历史政策及未发布事�
   assert.ok(materials.includes('适用版本：**0.6.3**'))
   assert.ok(agreement.includes('自 **0.5.2** 起，本插件**不再针对 DSH 0.3.0-rc.4 做适配'))
   assert.ok(agreement.includes('rc.3 仅风险自担') && agreement.includes('最低可尝试到 rc.3'))
-  assert.ok(readme.includes('0.6.3 目前仅在本地工作区完成适配，尚未上传 npm'), 'README 不得把本地版本写成已发布')
-  assert.ok(guide.includes('0.6.3 仅在本地工作区完成适配，尚未上传 npm'), '使用说明不得把本地版本写成已发布')
+  assert.ok(readme.includes('0.6.3 的适配源码已同步到 GitHub main') && readme.includes('但尚未发布到 npm'), 'README 应区分源码已同步与 npm 尚未发布')
+  assert.ok(guide.includes('0.6.3 适配源码已同步到 GitHub main') && guide.includes('尚未上传 npm'), '使用说明应区分源码已同步与 npm 尚未上传')
+  assert.ok(read('CHANGELOG.md').includes('**npm 尚未发布成功**') && read('CHANGELOG.md').includes('52190118158'), '更新日志应如实区分已完成的 GitHub 同步与未完成的 npm 发布')
   assert.ok(readme.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'))
   assert.ok(guide.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'))
   assert.ok(read('CHANGELOG.md').startsWith('# 更新日志'), '更新日志应保留标题')

@@ -172,13 +172,13 @@ test('0.5.0 npm 正式发布：公开元数据、官方 registry、安装说明�
   assert.equal(lock.packages[''].name, pkg.name)
   assert.equal(lock.packages[''].version, pkg.version)
   const readme = read('README.md')
-  // 0.6.3 尚未发布：安装说明只能指向已发布的 0.6.2，并须明确区分本地工作区版本。
+  // 0.6.3 尚未发布到 npm：安装说明只能指向已发布的 0.6.2，并须明确区分 GitHub 源码同步与 npm 发布。
   assert.ok(readme.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'), 'README 应保留 npm 已发布的 0.6.2 安装命令')
-  assert.ok(readme.includes('0.6.3 目前仅在本地工作区完成适配，尚未上传 npm'), 'README 应明确 0.6.3 尚未发布，不能把本地版本写成可安装的 npm 版本')
+  assert.ok(readme.includes('0.6.3 的适配源码已同步到 GitHub main') && readme.includes('但尚未发布到 npm'), 'README 应明确源码已同步 GitHub、但 0.6.3 尚未发布到 npm')
   assert.ok(readme.includes('不会自动') || readme.includes('不在安装时自动'), 'README 应区分 npm 安装与 DSH 启用')
   const guide = read('docs/USER_GUIDE.md')
   assert.ok(guide.includes('npm install dsh-fangqiu-forge@0.6.2 --save-exact'), '使用说明应保留已发布的 npm 安装入口')
-  assert.ok(guide.includes('0.6.3 仅在本地工作区完成适配，尚未上传 npm'), '使用说明应明确 0.6.3 尚未发布')
+  assert.ok(guide.includes('0.6.3 适配源码已同步到 GitHub main') && guide.includes('尚未上传 npm'), '使用说明应区分 GitHub 源码同步与 npm 尚未发布')
   assert.doesNotMatch(JSON.stringify(pkg), /_authToken|_auth\b|:_password|otp/i, '发布元数据不得包含凭据字段')
 })
 
