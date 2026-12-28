@@ -2,10 +2,10 @@
 
 > **书生意气，挥斥方遒。** 一个为文职工作而生、也为认真写好每一篇文章而打磨的 DeepSeek Harness 双板块写作工作台。
 
-当前版本：**0.6.3**（源码已同步到 GitHub main，尚未发布到 npm）。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.3”）。
+当前版本：**0.6.3**（已发布到 npm 与 GitHub main）。包名、仓库名与运行命名空间统一为 **dsh-fangqiu-forge / fangqiu**；中文名“方遒工坊”，英文名 **Fangqiu Forge**。设置界面与导航入口统一称“**方遒工作台**”：左侧入口与面板标题为“方遒工作台”，右上角徽标动态显示当前版本（例如“方遒工作台 v0.6.3”）。
 
 - **独立仓库（0.6.0 起）**：[Ethostella/dsh-fangqiu-forge](https://github.com/Ethostella/dsh-fangqiu-forge) · [问题与建议](https://github.com/Ethostella/dsh-fangqiu-forge/issues)
-- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-26 正式发布 0.6.2，注册表 `latest=0.6.2`；安装：`npm install dsh-fangqiu-forge@0.6.2 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。发布回执、安装烟雾与验证边界见 [0.6.2 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.2-publication-receipt.md)（[0.6.1 界面命名回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)、[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**0.6.3 的适配源码已同步到 GitHub main（源码提交 `d985a0d78854d854cbadfa320bbb6de4f5a09cdf`，该提交的 Actions 实际运行通过），但尚未发布到 npm：npm 官方登录要求通行密钥二次验证，本轮未完成验证，发布未成功；截至 2026-12-28，npm 可安装的最新版仍是 0.6.2。此前 0.6.2 发布完成也不等于当前已打开的 DSH 进程已重载到 0.6.2；本地磁盘或 GitHub 升到 0.6.3 同样不等于已登录宿主已加载该版。**
+- **npm 新包（0.6.0 起，已发布）**：[`dsh-fangqiu-forge`](https://www.npmjs.com/package/dsh-fangqiu-forge)，官方 registry、MIT。2026-12-28 正式发布 0.6.3，注册表 `latest=0.6.3`；安装：`npm install dsh-fangqiu-forge@0.6.3 --save-exact`。npm 只分发文件，不会自动写入 DSH profile 或启用插件。本次[0.6.3 发布与完整性回执](reports/2026-12-28-fangqiu-forge-0.6.3-publication-receipt.md)记录官方归档哈希、补锁副本回归与验证边界；历史[0.6.2 发布与完整性回执](reports/2026-12-26-fangqiu-forge-0.6.2-publication-receipt.md)（[0.6.1 界面命名回执](reports/2026-12-26-fangqiu-forge-0.6.1-publication-receipt.md)、[0.6.0 首次独立发布回执](reports/2026-12-26-fangqiu-forge-0.6.0-publication-receipt.md)保留）。**0.6.3 已完成 npm 与 GitHub 发布；npm 只负责分发文件，不会自动安装、不会自动写入 profile，也不会自动重载正在运行的 DSH。当前会话是否已加载 0.6.3，以插件库显示或运行指纹为准，不能仅凭注册表、磁盘或 GitHub 已更新判断。**
 - **旧包与旧仓库**：`dsh-literature` 的 0.5.2 及更早发布保持不动，不追改、不重发；旧 monorepo `Ethostella-plugins` 不再承载插件开发。历史记录中的旧名是当时的真实名称。
 
 ## 开发原因

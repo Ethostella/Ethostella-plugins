@@ -1,6 +1,6 @@
 # dsh-fangqiu-forge 使用说明
 
-适用版本：**0.6.3**　｜　更新日期：2026-12-27　｜　包名：`dsh-fangqiu-forge`（界面名“方遒工坊 / Fangqiu Forge”，设置面板、导航入口与右上角徽标统一称“方遒工作台”）
+适用版本：**0.6.3**　｜　更新日期：2026-12-28　｜　包名：`dsh-fangqiu-forge`（界面名“方遒工坊 / Fangqiu Forge”，设置面板、导航入口与右上角徽标统一称“方遒工作台”）
 
 > 使用前请先阅读[使用协议与风险告知](USAGE_AGREEMENT.md)。本说明帮助使用者快速开始；执行模型须遵守的细则是[文书工作提示词协议](PROMPT_PROTOCOL.md)。
 
@@ -17,7 +17,7 @@ dsh-fangqiu-forge 是 DeepSeek Harness（DSH）的双板块写作工作台，提
 ## 二、安装、启用与确认版本
 
 1. 确认 DSH 版本匹配 `>=0.3.0-rc.5 <0.4.0-0 || 0.4.0-rc.1`。兼容基线为 **DSH 0.3.0-rc.5**，**0.6.3 仅新增对 DSH 0.4.0-rc.1 的定向适配**；后者是精确版本，不含 0.4.0 正式版或其他 0.4.x 预发布版，不代表支持整个 0.4.x 系列。**自 0.5.2 起不再为 0.3.0-rc.4 适配**，对 rc.3 的适配也已自 0.4.4 起停止。rc.4、rc.3 与其他范围外版本默认由宿主拒绝，不保证可加载或可用。若仍要在范围外的 rc.3 上尝试，**rc.3 仅可由本人在阅读宿主风险警告后，通过 DSH 官方插件管理界面或 CLI 申请精确版本强制豁免，最低可尝试到 `0.3.0-rc.3`；低于 rc.3 不支持，请先升级 DSH**。豁免不是修复、适配或支持，也不随版本升级继承；插件包不预置、不代授授权。操作与风险见[使用协议第五节](USAGE_AGREEMENT.md#dsh-version-policy)。
-2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-fangqiu-forge@0.6.2 --save-exact`（官方 registry、MIT）。**截至 2026-12-28，npm 最新发布仍是 0.6.2；0.6.3 适配源码已同步到 GitHub main，但 npm 官方登录的通行密钥验证未完成，尚未上传 npm，不能按 0.6.3 从 npm 安装。**npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下的本地源码目录；该目录可能沿用历史名 `local-plugins/dsh-literature-0.3.0`，只是兼容旧 `link:` 的物理路径，不是包名或当前版本，请以 `package.json` 和运行指纹为准。独立仓库与 npm 包不需要该历史目录。
+2. 通过 profile 的 bundle 接入并启用插件。公开 npm 发布包可先执行 `npm install dsh-fangqiu-forge@0.6.3 --save-exact`（官方 registry、MIT）。**截至 2026-12-28，官方 npm 注册表 `latest=0.6.3`，已正式发布并下载核验；GitHub main 同步为同一版本。**npm 只安装文件，不会自动写入 DSH profile 或启用插件。本机开发安装以 `link:` 指向 profile 下的本地源码目录；该目录可能沿用历史名 `local-plugins/dsh-literature-0.3.0`，只是兼容旧 `link:` 的物理路径，不是包名或当前版本，请以 `package.json` 和运行指纹为准。独立仓库与 npm 包不需要该历史目录。
 3. 更新源码或版本后，重载插件/刷新页面；Host 侧工具可能仍缓存旧模块，必要时重启 DSH。磁盘文件更新不等于当前会话已加载。
 4. 生效检查：设置面板标题为“方遒工作台”，右上角徽标显示“方遒工作台 v当前版本”，插件库中本插件图标为“方遒”手书题字；或调用 `fangqiu_scoring action=rules`，检查返回 `runtime.packageVersion` 为 `0.6.3`、`runtime.contract` 以 `scoring@0.6.3` 开头。磁盘源码更新到 0.6.3 不证明已打开的宿主已加载该版，须以此指纹为准。
 5. 版本归属：本版本以 **Ethostella** 署名，原创代码采用 MIT License，设置面板底部显示“© 2026 Ethostella”。嵌入参考文本的来源与授权另见[嵌入材料来源、授权与归属说明](MATERIALS_ATTRIBUTION.md)：用户已说明这些材料为本人撰写或手机端 DeepSeek 生成，并确认按与项目相同的 MIT 许可随项目分发。
